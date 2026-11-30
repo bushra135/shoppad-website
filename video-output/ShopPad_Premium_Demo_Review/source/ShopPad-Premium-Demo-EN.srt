@@ -1,0 +1,147 @@
+1
+00:00:00,000 --> 00:00:05,000
+Your phone. Your store. Your POS. Meet ShopPad, a
+
+1
+00:00:05,000 --> 00:00:10,000
+mobile point of sale designed for small retail businesses.
+
+2
+00:00:10,000 --> 00:00:14,667
+Running a store takes focus. Traditional checkouts can mean
+
+2
+00:00:14,667 --> 00:00:19,333
+expensive hardware, long setup times, manual stock records, and
+
+2
+00:00:19,333 --> 00:00:24,000
+slow lines.
+
+3
+00:00:24,000 --> 00:00:28,000
+ShopPad brings the counter into the palm of your
+
+3
+00:00:28,000 --> 00:00:32,000
+hand. Your smartphone becomes a connected workspace for selling
+
+3
+00:00:32,000 --> 00:00:36,000
+and managing your store.
+
+4
+00:00:36,000 --> 00:00:40,667
+Start with owner and cashier accounts. Owners can create
+
+4
+00:00:40,667 --> 00:00:45,333
+the store, invite cashiers, and choose each cashier's product
+
+4
+00:00:45,333 --> 00:00:50,000
+and stock permissions.
+
+5
+00:00:50,000 --> 00:00:55,333
+At the counter, scan a barcode with the phone
+
+5
+00:00:55,333 --> 00:01:00,667
+camera or a compatible reader. ShopPad searches the catalogue
+
+5
+00:01:00,667 --> 00:01:06,000
+and adds the item to the live sale.
+
+6
+00:01:06,000 --> 00:01:10,333
+Add products, set prices, organize categories, and track stock
+
+6
+00:01:10,333 --> 00:01:14,667
+from the same mobile workspace. Search by name or
+
+6
+00:01:14,667 --> 00:01:19,000
+barcode when you need it.
+
+7
+00:01:19,000 --> 00:01:24,000
+Review quantities and totals, apply discounts where needed, and
+
+7
+00:01:24,000 --> 00:01:29,000
+complete the sale with a supported payment method. ShopPad
+
+7
+00:01:29,000 --> 00:01:34,000
+uses three decimal Bahraini dinar pricing.
+
+8
+00:01:34,000 --> 00:01:38,667
+Store settings determine the receipt format. When VAT is
+
+8
+00:01:38,667 --> 00:01:43,333
+configured, eligible transactions can show VAT and a digital
+
+8
+00:01:43,333 --> 00:01:48,000
+receipt is ready to review or share.
+
+9
+00:01:48,000 --> 00:01:52,667
+Owners can explore sales reports, payment summaries, product performance,
+
+9
+00:01:52,667 --> 00:01:57,333
+and sales history. The dashboard turns store activity into
+
+9
+00:01:57,333 --> 00:02:02,000
+a clearer picture.
+
+10
+00:02:02,000 --> 00:02:07,333
+Work can continue through connectivity interruptions. Cash sales can
+
+10
+00:02:07,333 --> 00:02:12,667
+remain saved on the device, then synchronize when the
+
+10
+00:02:12,667 --> 00:02:18,000
+connection is available.
+
+11
+00:02:18,000 --> 00:02:23,000
+In a real store, the flow stays simple. Scan
+
+11
+00:02:23,000 --> 00:02:28,000
+bottled water, fresh juice, milk, chips, biscuits, and chocolate.
+
+11
+00:02:28,000 --> 00:02:33,000
+Review the cart, complete the sale, and keep stock
+
+11
+00:02:33,000 --> 00:02:38,000
+in view.
+
+12
+00:02:38,000 --> 00:02:45,000
+Move naturally between English and Arabic. ShopPad supports both
+
+12
+00:02:45,000 --> 00:02:52,000
+languages, with the interface designed around everyday retail workflows.
+
+13
+00:02:52,000 --> 00:02:57,000
+Affordable. Simple. Mobile. ShopPad. Your phone. Your store. Your
+
+13
+00:02:57,000 --> 00:03:02,000
+POS.

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopPad — معاينة خيارات الشعار</title>
+  <style>
+    @font-face { font-family: Cairo; src: url("assets/Cairo.ttf") format("truetype"); font-display: swap; }
+    :root { color-scheme: light; font-family: Cairo, "Segoe UI", sans-serif; color: #142C4E; background: #F4F7FC; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 48px 24px; }
+    main { width: min(940px, 100%); margin: 0 auto; }
+    .eyebrow { margin: 0 0 8px; color: #155DFC; font-size: 13px; font-weight: 800; letter-spacing: .04em; }
+    h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); line-height: 1.35; }
+    .intro { max-width: 680px; margin: 12px 0 30px; color: #556A86; line-height: 1.9; }
+    .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; direction: ltr; }
+    article { min-width: 0; overflow: hidden; border: 1px solid #DCE6F1; border-radius: 20px; background: #fff; box-shadow: 0 18px 50px #142c4e0d; }
+    .option-heading { display: flex; align-items: center; gap: 10px; padding: 18px 20px; border-bottom: 1px solid #edf1f7; direction: rtl; }
+    .badge { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 10px; background: #eaf2ff; color: #155DFC; font-size: 13px; font-weight: 800; }
+    h2 { margin: 0; font-size: 16px; }
+    .option-heading p { margin: 3px 0 0; color: #70819A; font-size: 11px; }
+    .preview { display: grid; min-height: 250px; place-items: center; padding: 30px 18px; background: linear-gradient(145deg,#fff,#f8faff); }
+    .wordmark { display: flex; align-items: center; gap: 14px; direction: ltr; color: #142C4E; font: 750 39px/1 "Segoe UI", Arial, sans-serif; letter-spacing: -1.6px; }
+    .mark { width: 114px; height: 114px; flex: none; }
+    .logo-current { filter: url(#app-blue); }
+    .wordmark-refined { gap: 12px; }
+    .wordmark-refined .mark { width: 104px; height: 104px; }
+    .app-button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 18px; padding: 0 19px; border-radius: 12px; background: #155DFC; color: white; font: 700 13px Cairo, "Segoe UI", sans-serif; box-shadow: 0 8px 18px #155DFC30; }
+    .app-button .button-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #fff; }
+    .rationale { min-height: 66px; margin: 0; padding: 15px 20px; border-top: 1px solid #edf1f7; color: #556A86; font-size: 12px; line-height: 1.8; direction: rtl; }
+    .approval { margin: 20px 0 0; padding: 14px 18px; border: 1px solid #dce7f7; border-radius: 12px; background: #edf4ff; color: #405a7d; font-size: 12px; line-height: 1.8; }
+    @media (max-width: 650px) {
+      body { padding: 30px 16px; }
+      .options { grid-template-columns: 1fr; }
+      .preview { min-height: 220px; }
+      .wordmark { font-size: 34px; }
+      .mark { width: 96px; height: 96px; }
+      .wordmark-refined .mark { width: 90px; height: 90px; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="app-blue" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="
+        0 0 0 0 0.08235
+        0 0 0 0 0.36471
+        0 0 0 0 0.98824
+        0 0 0 1 0"/>
+    </filter>
+  </svg>
+  <main>
+    <p class="eyebrow">SHOPPAD · BRAND REVIEW</p>
+    <h1>معاينة لون الشعار وفكرة بديلة</h1>
+    <p class="intro">اللون الأزرق هنا مطابق للون الزر الأساسي في التطبيق (<bdi dir="ltr">#155DFC</bdi>). الخيار الأول يحافظ على شعار التطبيق الحالي؛ والثاني فكرة أبسط وأكثر وضوحاً بأحجام الهاتف والويب.</p>
+    <div class="options">
+      <article>
+        <div class="option-heading">
+          <span class="badge">A</span>
+          <div><h2>الشعار الحالي بلون التطبيق</h2><p>يحافظ على هوية التطبيق المعروفة</p></div>
+        </div>
+        <div class="preview">
+          <div>
+            <div class="wordmark">
+              <img class="mark logo-current" src="assets/shoppad-logo.png" alt="">
+              <span>ShopPad</span>
+            </div>
+            <div class="app-button"><span class="button-dot"></span><span>لون الزر الأساسي</span><bdi dir="ltr">#155DFC</bdi></div>
+          </div>
+        </div>
+        <p class="rationale">نفس رمز آلة البيع والسهم الصاعد الموجود في التطبيق، مع تغيير اللون فقط ليتطابق مع زر الإجراء الأساسي.</p>
+      </article>
+      <article>
+        <div class="option-heading">
+          <span class="badge">B</span>
+          <div><h2>اقتراح أبسط وأكثر حداثة</h2><p>رمز مختصر يجمع البيع ونمو المبيعات</p></div>
+        </div>
+        <div class="preview">
+          <div>
+            <div class="wordmark wordmark-refined">
+              <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="اقتراح رمز ShopPad">
+                <g fill="none" stroke="#155DFC" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 68V42L61 19l21 12M22 68v34c0 5 4 9 9 9h66c5 0 9-4 9-9V52" stroke-width="8"/>
+                  <path d="M39 66V57M54 66V49M69 66V41" stroke-width="7"/>
+                  <path d="m36 54 20-16 16 8 31-27m-16 0h16v16" stroke-width="8"/>
+                  <path d="M39 83h48M43 96h4m12 0h4m12 0h4" stroke-width="6"/>
+                </g>
+              </svg>
+              <span>ShopPad</span>
+            </div>
+            <div class="app-button"><span class="button-dot"></span><span>لون الزر الأساسي</span><bdi dir="ltr">#155DFC</bdi></div>
+          </div>
+        </div>
+        <p class="rationale">خطوط أقل وتفاصيل أوضح عند تصغير الشعار، مع الاحتفاظ بفكرة جهاز البيع والسهم المتجه للأعلى.</p>
+      </article>
+    </div>
+    <p class="approval">هذه صفحة معاينة فقط. تم تطبيق اللون الأزرق على شعار الموقع الحالي؛ لم يتم تغيير شعار تطبيق Flutter. الاقتراح B غير معتمد ولن يحل محل الشعار إلا بعد اختيارك.</p>
+  </main>
+</body>
+</html>

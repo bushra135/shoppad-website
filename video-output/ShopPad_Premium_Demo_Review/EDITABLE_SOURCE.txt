@@ -1,0 +1,10 @@
+ShopPad premium demo editable source
+
+Script and scene renderers: C:\Users\User\shoppad_website\build_shopPad_premium_demo.py
+Voice-over WAV: C:\Users\User\shoppad_website\video-output\ShopPad_Premium_Demo_Review\source\audio\voiceover-full.wav
+Mixed audio WAV: C:\Users\User\shoppad_website\video-output\ShopPad_Premium_Demo_Review\source\audio\mix.wav
+Visual sequence: C:\Users\User\shoppad_website\video-output\ShopPad_Premium_Demo_Review\source\ShopPad-Premium-Visuals.mp4
+Captions: C:\Users\User\shoppad_website\video-output\ShopPad_Premium_Demo_Review\source\ShopPad-Premium-Demo-EN.srt
+ASS captions: C:\Users\User\shoppad_website\video-output\ShopPad_Premium_Demo_Review\source\ShopPad-Captions.ass
+Original product mockups: generated in the build script
+Real application screenshots: C:\Users\User\shoppad_website\assets\screens
