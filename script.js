@@ -1191,3 +1191,19 @@ if (tryPos) {
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   render();
 }
+
+// Hero: the glow and the floating cards follow the pointer a little (phone and card stay put).
+const heroVisual = document.querySelector(".hero-visual");
+if (heroVisual && window.matchMedia("(hover: hover) and (pointer: fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const hero = heroVisual.closest(".hero");
+  let frame = 0;
+  hero.addEventListener("pointermove", (event) => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const box = hero.getBoundingClientRect();
+      heroVisual.style.setProperty("--px", ((event.clientX - box.left) / box.width - 0.5).toFixed(3));
+      heroVisual.style.setProperty("--py", ((event.clientY - box.top) / box.height - 0.5).toFixed(3));
+    });
+  });
+  hero.addEventListener("pointerleave", () => { heroVisual.style.setProperty("--px", 0); heroVisual.style.setProperty("--py", 0); });
+}
