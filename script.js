@@ -854,8 +854,8 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches
     wave.addEventListener("animationend", () => wave.remove());
   });
 }
-// Try it: a small working point of sale. Tap products to add them, adjust quantities,
-// choose a payment method and complete the sale to print a receipt.
+// Try it: a small working point of sale. Products are scanned by a phone, stock goes down
+// with every sale, payment works in cash (with change) or BenefitPay, then a receipt prints.
 const tryPos = document.getElementById("try-pos");
 if (tryPos) {
   const $ = (id) => document.getElementById(id);
@@ -863,14 +863,52 @@ if (tryPos) {
   const money = (value) => "BD " + value.toFixed(3);
   const lang = () => (document.documentElement.lang === "ar" ? "ar" : "en");
   const words = {
-    en: { cash: "Cash", benefit: "BenefitPay", subtotal: "Subtotal", vat: "VAT 10%", total: "Total", paid: "Paid", less: "Remove one", more: "Add one", receipt: "Receipt" },
-    ar: { cash: "نقداً", benefit: "BenefitPay", subtotal: "المجموع الفرعي", vat: "الضريبة 10%", total: "الإجمالي", paid: "الدفع", less: "إزالة واحد", more: "إضافة واحد", receipt: "إيصال" },
+    en: { cash: "Cash", benefit: "BenefitPay", subtotal: "Subtotal", vat: "VAT 10%", total: "Total", paid: "Paid", less: "Remove one", more: "Add one", receipt: "Receipt",
+      left: (n) => `${n} left`, low: (n) => `Low · ${n}`, out: "Out of stock", restock: "Tap to restock", restocked: "Restocked +10",
+      today: (n, v) => (n ? `Today · ${n} ${n === 1 ? "sale" : "sales"} · ${money(v)}` : "Today · no sales yet"),
+      exact: "Exact", received: "Cash received", change: "Change", waiting: "Waiting for the customer to pay…", scanPay: "Scan with BenefitPay", approved: "Payment approved", noStock: "No more in stock" },
+    ar: { cash: "نقداً", benefit: "BenefitPay", subtotal: "المجموع الفرعي", vat: "الضريبة 10%", total: "الإجمالي", paid: "الدفع", less: "إزالة واحد", more: "إضافة واحد", receipt: "إيصال",
+      left: (n) => `متبقي ${n}`, low: (n) => `منخفض · ${n}`, out: "نفد المخزون", restock: "اضغط لإعادة التعبئة", restocked: "تمت التعبئة +10",
+      today: (n, v) => (n ? `اليوم · ${n} ${n === 1 ? "عملية" : n === 2 ? "عمليتان" : "عمليات"} · ${money(v)}` : "اليوم · لا مبيعات بعد"),
+      exact: "المبلغ بالضبط", received: "المبلغ المستلم", change: "الباقي", waiting: "بانتظار دفع العميل…", scanPay: "امسح عبر BenefitPay", approved: "تمت الموافقة على الدفع", noStock: "لا يوجد مخزون إضافي" },
   };
+  const stock = { water: 24, milk1l: 8, bread: 30, cola: 18, chips: 15, choco: 12, juice: 6, croissant: 4, labneh: 3, tuna: 10, eggs: 5, tea: 9 };
   const cart = new Map();
+  const pending = {};
+  const today = { sales: 0, revenue: 0 };
   let pay = "cash";
   let receiptNo = 1;
   let lastSale = null;
+  let cashGiven = 0;
+  let payTimer = 0;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tiles = [...tryPos.querySelectorAll(".try-item")];
+  const tileOf = (id) => tryPos.querySelector(`.try-item[data-id="${id}"]`);
+  const available = (id) => stock[id] - (cart.get(id)?.qty || 0) - (pending[id] || 0);
+
+  // Sound: a short scanner beep and a two-note chime, made with Web Audio (no files).
+  let audio = null;
+  let soundOn = true;
+  const tone = (freq, start, length, volume = 0.05, type = "square") => {
+    if (!soundOn) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audio.createOscillator(), gain = audio.createGain(), t = audio.currentTime + start;
+      osc.type = type; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(volume, t); gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      osc.connect(gain).connect(audio.destination); osc.start(t); osc.stop(t + length + 0.02);
+    } catch (error) { /* sound is optional */ }
+  };
+  const beep = () => tone(1760, 0, 0.09, 0.035);
+  const chime = () => { tone(880, 0, 0.18, 0.06, "sine"); tone(1318.5, 0.12, 0.3, 0.06, "sine"); };
+  const buzz = () => tone(160, 0, 0.18, 0.05, "sawtooth");
+  $("try-sound").addEventListener("click", () => {
+    soundOn = !soundOn;
+    $("try-sound").classList.toggle("is-on", soundOn);
+    $("try-sound").setAttribute("aria-pressed", String(soundOn));
+  });
+
+  const shake = (element) => element?.animate([{ transform: "translateX(0)" }, { transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }], { duration: 320 });
 
   const totals = () => {
     let subtotal = 0, count = 0;
@@ -878,6 +916,23 @@ if (tryPos) {
     subtotal = round3(subtotal);
     const vat = $("try-vat").checked ? round3(subtotal * 0.1) : 0;
     return { subtotal, vat, total: round3(subtotal + vat), count };
+  };
+
+  const renderStock = () => {
+    const w = words[lang()];
+    tiles.forEach((tile) => {
+      const id = tile.dataset.id;
+      const left = available(id);
+      let badge = tile.querySelector(".try-item-stock");
+      if (!badge) { badge = document.createElement("span"); badge.className = "try-item-stock"; tile.append(badge); }
+      badge.textContent = left <= 0 ? w.out : left <= 3 ? w.low(left) : w.left(left);
+      tile.classList.toggle("is-low", left > 0 && left <= 3);
+      tile.classList.toggle("is-out", left <= 0);
+      let restock = tile.querySelector(".try-item-restock");
+      if (left <= 0 && !restock) { restock = document.createElement("span"); restock.className = "try-item-restock"; tile.append(restock); }
+      if (restock) { if (left > 0) restock.remove(); else restock.textContent = w.restock; }
+    });
+    $("try-today").textContent = w.today(today.sales, today.revenue);
   };
 
   const render = (bumpId) => {
@@ -903,12 +958,13 @@ if (tryPos) {
     $("try-total").textContent = money(sum.total);
     $("try-complete").disabled = cart.size === 0;
     if (bumpId) lines.querySelector(`[data-id="${bumpId}"]`)?.scrollIntoView({ block: "nearest" });
+    renderStock();
   };
 
   // Scan: the product flies in front of the phone camera, the laser reads it,
   // the frame turns green and only then the item joins the sale.
   let scanTimer = 0;
-  const scan = (tile, item, done) => {
+  const scan = (tile, item, done, fromDrop) => {
     const scanner = $("try-scan");
     const box = scanner.getBoundingClientRect();
     const visible = box.top > 0 && box.bottom < window.innerHeight;
@@ -916,13 +972,14 @@ if (tryPos) {
       $("try-scan-tag").textContent = `✓ ${item[lang()]} · ${money(item.price)}`;
       scanner.classList.remove("is-busy", "is-ok"); void scanner.offsetWidth;
       scanner.classList.add("is-ok");
+      beep();
       clearTimeout(scanTimer);
       scanTimer = setTimeout(() => scanner.classList.remove("is-ok"), 1600);
       done();
     };
     if (reduce) { finish(); return; }
     scanner.classList.remove("is-ok"); scanner.classList.add("is-busy");
-    if (!visible) { setTimeout(finish, 450); return; }
+    if (!visible || fromDrop) { setTimeout(finish, 480); return; }
     const image = tile.querySelector("img");
     const from = image.getBoundingClientRect();
     const size = 70;
@@ -950,27 +1007,56 @@ if (tryPos) {
     };
   };
 
-  tryPos.querySelectorAll(".try-item").forEach((tile) => {
-    tile.addEventListener("click", () => {
-      if (!$("try-receipt").hidden) return;
-      const id = tile.dataset.id;
-      const info = { price: Number(tile.dataset.price), en: tile.dataset.nameEn, ar: tile.dataset.nameAr };
-      tile.classList.remove("is-added"); void tile.offsetWidth; tile.classList.add("is-added");
-      scan(tile, info, () => {
-        if (!$("try-receipt").hidden) return;
-        const item = cart.get(id) || { qty: 0, ...info };
-        item.qty += 1;
-        cart.set(id, item);
-        render(id);
-        $("try-count").animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 300 });
-      });
-    });
+  const busy = () => !$("try-receipt").hidden || !$("try-payview").hidden;
+  const addProduct = (tile, fromDrop) => {
+    if (busy()) return;
+    const id = tile.dataset.id;
+    if (available(id) <= 0) {
+      if (cart.has(id) || pending[id]) { shake(tile); buzz(); return; }
+      stock[id] += 10;
+      $("try-scan-tag").textContent = `↻ ${words[lang()].restocked}`;
+      $("try-scan").classList.remove("is-busy"); $("try-scan").classList.add("is-ok");
+      clearTimeout(scanTimer); scanTimer = setTimeout(() => $("try-scan").classList.remove("is-ok"), 1600);
+      chime(); renderStock(); return;
+    }
+    const info = { price: Number(tile.dataset.price), en: tile.dataset.nameEn, ar: tile.dataset.nameAr };
+    pending[id] = (pending[id] || 0) + 1;
+    renderStock();
+    tile.classList.remove("is-added"); void tile.offsetWidth; tile.classList.add("is-added");
+    scan(tile, info, () => {
+      pending[id] -= 1;
+      if (busy()) { renderStock(); return; }
+      const item = cart.get(id) || { qty: 0, ...info };
+      item.qty += 1;
+      cart.set(id, item);
+      render(id);
+      $("try-count").animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 300 });
+    }, fromDrop);
+  };
+
+  tiles.forEach((tile) => {
+    tile.addEventListener("click", () => addProduct(tile));
+    tile.draggable = true;
+    tile.addEventListener("dragstart", (event) => { event.dataTransfer.setData("text/plain", tile.dataset.id); event.dataTransfer.effectAllowed = "copy"; tile.classList.add("is-dragging"); });
+    tile.addEventListener("dragend", () => tile.classList.remove("is-dragging"));
   });
+  const phone = tryPos.querySelector(".try-cart");
+  phone.addEventListener("dragover", (event) => { if (busy()) return; event.preventDefault(); event.dataTransfer.dropEffect = "copy"; phone.classList.add("is-drop"); });
+  phone.addEventListener("dragleave", (event) => { if (!phone.contains(event.relatedTarget)) phone.classList.remove("is-drop"); });
+  phone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    phone.classList.remove("is-drop");
+    const tile = tileOf(event.dataTransfer.getData("text/plain"));
+    if (tile) addProduct(tile, true);
+  });
+
   $("try-lines").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-act]");
     if (!button) return;
-    const id = button.closest(".try-line").dataset.id;
+    const line = button.closest(".try-line");
+    const id = line.dataset.id;
     const item = cart.get(id);
+    if (button.dataset.act === "inc" && available(id) <= 0) { shake(line); buzz(); return; }
     item.qty += button.dataset.act === "inc" ? 1 : -1;
     if (item.qty <= 0) cart.delete(id);
     render(button.dataset.act === "inc" ? id : null);
@@ -985,6 +1071,64 @@ if (tryPos) {
       });
     });
   });
+
+  // Payment step
+  const qr = () => {
+    let seed = receiptNo * 7919;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const n = 21, cells = [];
+    const finder = (x, y) => [[x, y, 7, "#0d203b"], [x + 1, y + 1, 5, "#fff"], [x + 2, y + 2, 3, "#0d203b"]];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const inFinder = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+      if (!inFinder && rnd() > 0.5) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+    }
+    const f = [...finder(0, 0), ...finder(14, 0), ...finder(0, 14)].map(([x, y, s, c]) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${c}"/>`).join("");
+    return `<svg viewBox="-1 -1 23 23" width="150" height="150" aria-hidden="true"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="#0d203b">${cells.join("")}</g>${f}<rect x="8.5" y="8.5" width="4" height="4" rx="1" fill="#fff"/><rect x="9.25" y="9.25" width="2.5" height="2.5" rx=".6" fill="#e3263a"/></svg>`;
+  };
+  const renderNotes = () => {
+    const due = totals().total;
+    const options = [due, ...[1, 2, 5, 10, 20].filter((v) => v > due + 0.0005)].slice(0, 4);
+    const notes = $("try-notes");
+    notes.innerHTML = "";
+    options.forEach((value, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.value = String(value);
+      button.textContent = index === 0 ? words[lang()].exact : money(value);
+      button.classList.toggle("is-on", Math.abs(value - cashGiven) < 0.0005);
+      notes.append(button);
+    });
+    $("try-change").textContent = money(cashGiven ? round3(cashGiven - due) : 0);
+    $("try-confirm").disabled = !cashGiven;
+  };
+  $("try-notes").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-value]");
+    if (!button) return;
+    cashGiven = Number(button.dataset.value);
+    renderNotes();
+    $("try-change").animate([{ transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 250 });
+  });
+  const openPay = () => {
+    const view = $("try-payview");
+    $("try-due").textContent = money(totals().total);
+    view.classList.toggle("is-cash", pay === "cash");
+    view.classList.toggle("is-benefit", pay === "benefit");
+    view.classList.remove("is-approved");
+    view.hidden = false;
+    cashGiven = 0;
+    if (pay === "cash") { renderNotes(); return; }
+    $("try-qr").innerHTML = qr();
+    $("try-wait").textContent = words[lang()].waiting;
+    clearTimeout(payTimer);
+    payTimer = setTimeout(() => {
+      view.classList.add("is-approved");
+      $("try-wait").textContent = words[lang()].approved;
+      chime();
+      payTimer = setTimeout(completeSale, 900);
+    }, 2000);
+  };
+  const closePay = () => { clearTimeout(payTimer); $("try-payview").hidden = true; };
+  $("try-back").addEventListener("click", closePay);
 
   const renderReceipt = () => {
     if (!lastSale) return;
@@ -1001,31 +1145,49 @@ if (tryPos) {
       $("try-receipt-lines").append(row);
     });
     const s = lastSale.sums;
+    const rows = [[w.subtotal, s.subtotal], ...(s.vat ? [[w.vat, s.vat]] : []), [w.total, s.total, "is-total"]];
+    if (lastSale.cash) rows.push([w.received, lastSale.cash, "is-cash"], [w.change, round3(lastSale.cash - s.total), "is-change"]);
     $("try-receipt-sums").innerHTML = "";
-    [[w.subtotal, s.subtotal], ...(s.vat ? [[w.vat, s.vat]] : []), [w.total, s.total]].forEach(([label, value], index, all) => {
+    rows.forEach(([label, value, cls]) => {
       const row = document.createElement("div");
-      if (index === all.length - 1) row.className = "is-total";
+      if (cls) row.className = cls;
       row.innerHTML = "<span></span><b></b>";
       row.querySelector("span").textContent = label;
       row.querySelector("b").textContent = money(value);
       $("try-receipt-sums").append(row);
     });
   };
-  $("try-complete").addEventListener("click", () => {
+  const completeSale = () => {
     if (!cart.size) return;
-    lastSale = { no: receiptNo, date: new Date(), pay, items: [...cart.values()].map((item) => ({ ...item })), sums: totals() };
+    closePay();
+    const sums = totals();
+    lastSale = { no: receiptNo, date: new Date(), pay, cash: pay === "cash" ? cashGiven : 0, items: [...cart.values()].map((item) => ({ ...item })), sums };
+    cart.forEach((item, id) => { stock[id] -= item.qty; });
+    cart.clear();
+    today.sales += 1;
+    today.revenue = round3(today.revenue + sums.total);
     renderReceipt();
+    renderStock();
+    $("try-today").animate([{ transform: "scale(1)", background: "#d1fae5" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 600 });
     $("try-receipt").hidden = false;
     tryPos.classList.add("is-paid");
-  });
+    if (pay === "cash") chime();
+  };
+  $("try-complete").addEventListener("click", () => { if (cart.size) openPay(); });
+  $("try-confirm").addEventListener("click", completeSale);
   $("try-new").addEventListener("click", () => {
-    cart.clear();
     receiptNo += 1;
     lastSale = null;
     $("try-receipt").hidden = true;
     tryPos.classList.remove("is-paid");
     render();
   });
-  new MutationObserver(() => { render(); renderReceipt(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  new MutationObserver(() => {
+    render(); renderReceipt();
+    if (!$("try-payview").hidden) {
+      if (pay === "cash") renderNotes();
+      else $("try-wait").textContent = words[lang()][$("try-payview").classList.contains("is-approved") ? "approved" : "waiting"];
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   render();
 }
