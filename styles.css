@@ -1626,3 +1626,8 @@ html[dir="rtl"] .footer-cta { background: radial-gradient(120% 160% at 100% 0%, 
 @media (max-width: 860px) {
   #about .hw-band { grid-template-columns: 1fr; padding: 22px 18px; gap: 16px; }
 }
+/* Android download */
+.apk-link { gap: 9px; }
+.apk-size { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.16); color: rgba(255,255,255,.85); font-size: 11px; font-weight: 700; letter-spacing: .2px; white-space: nowrap; }
+.tour-actions .apk-link { border-color: rgba(161,195,255,.35); }
+@media (max-width: 640px) { .tour-actions .apk-link { width: 100%; justify-content: center; } }

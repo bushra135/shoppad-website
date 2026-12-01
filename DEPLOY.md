@@ -10,7 +10,7 @@
 | Backup copy | Firebase Hosting site `shoppad-website` in project `shoppad-f3d43`: https://shoppad-website.web.app |
 | Domain email | `info@shoppad.store` forwards to the team Gmail through Cloudflare Email Routing (free) |
 | ShopPad app | Not affected. It stays at https://shoppad-f3d43.web.app |
-| Android APK | Not published. `apkUrl` in `script.js` is empty, so the download buttons are hidden |
+| Android APK | `releases/ShopPad.apk` in the GitHub repo, linked from the Demo section and the footer (https://github.com/bushra135/shoppad-website/raw/main/releases/ShopPad.apk) |
 
 ## Automatic deployment
 
@@ -63,6 +63,6 @@ Cloudflare → shoppad.store → **Email → Email Routing → Routing rules**: 
 
 Auto-renew is off at Spaceship. Renew `shoppad.store` before 1 December 2027 if the site should stay online at this address.
 
-## APK download (optional)
+## APK download
 
-Publish `ShopPad.apk` as a GitHub Release, put the link in `apkUrl` in `script.js`, and redeploy.
+The APK is too large for Cloudflare Pages (25 MiB per file), so it lives in `releases/` in the GitHub repository and the site links to its raw GitHub URL. `releases/` is in the `firebase.json` ignore list, so it is never uploaded to the hosting. To publish a new build, replace `releases/ShopPad.apk` (same name, under 100 MB) and push.
