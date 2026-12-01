@@ -753,44 +753,105 @@ if (hwBand && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     }).observe(hwBand);
   }
 }
-// Mouse effects: a ring that follows the pointer and grows over anything clickable,
-// a small wave on every click, and a ripple inside the button that was pressed.
+// Mouse effects. A dot sits on the pointer and a ring trails it. Over a button or link
+// the ring wraps it like a frame and the button leans toward the pointer. A soft light
+// follows the mouse, and every click sends out a wave and a few sparks.
 if (window.matchMedia("(hover: hover) and (pointer: fine)").matches
     && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const ring = document.createElement("div");
-  ring.className = "cursor-ring";
-  ring.setAttribute("aria-hidden", "true");
-  document.body.append(ring);
-  let x = -100, y = -100, rx = -100, ry = -100, scale = 1, shown = false;
-  const HOVER = "a, button, summary, label, select, [role='button'], .tour-card, .feature-card, .solution-card, .team-card, .mvo-card, .story-step";
+  const make = (name) => {
+    const element = document.createElement("div");
+    element.className = name;
+    element.setAttribute("aria-hidden", "true");
+    document.body.append(element);
+    return element;
+  };
+  const glow = make("cursor-glow");
+  const ring = make("cursor-ring");
+  const dot = make("cursor-dot");
+  const SNAP = ".button, .nav-cta, .language-toggle, .nav-links a, .footer-col a, .team-linkedin, .subtitle-switch button, .story-step, .inline-link, .brand, .tour-close";
+  const MAGNET = ".button, .nav-cta, .language-toggle, .tour-close";
+  const GROW = ".tour-card, .feature-card, .solution-card, .mvo-card, .team-card, .edge-card, .tech-block, a, button, label, select";
   const TEXT = "input, textarea";
   const DARK = ".section-demo, .site-footer";
-  document.addEventListener("pointermove", (event) => {
-    x = event.clientX; y = event.clientY;
-    if (!shown) { rx = x; ry = y; shown = true; ring.classList.add("is-on"); }
-    const target = event.target instanceof Element ? event.target : null;
-    ring.classList.toggle("is-text", Boolean(target?.closest(TEXT)));
-    ring.classList.toggle("is-hover", Boolean(target?.closest(HOVER)) && !target?.closest(TEXT));
-    ring.classList.toggle("is-dark", Boolean(target?.closest(DARK)) && !target?.closest(".footer-cta .button-primary"));
-  }, { passive: true });
-  document.addEventListener("pointerleave", () => { shown = false; ring.classList.remove("is-on"); });
-  document.addEventListener("pointerdown", () => { scale = .78; });
-  document.addEventListener("pointerup", () => { scale = 1; });
-  const follow = () => {
-    rx += (x - rx) * .2; ry += (y - ry) * .2;
-    ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) scale(${scale})`;
-    requestAnimationFrame(follow);
+  let mx = -200, my = -200, rx = -200, ry = -200, gx = -200, gy = -200;
+  let rw = 30, rh = 30, rr = 15, press = 1, visible = false;
+  let snap = null, grow = false, text = false, magnet = null;
+  const radiusOf = new WeakMap();
+
+  const release = () => {
+    if (magnet) { magnet.style.translate = ""; magnet = null; }
   };
-  requestAnimationFrame(follow);
+  document.addEventListener("pointermove", (event) => {
+    mx = event.clientX; my = event.clientY;
+    if (!visible) { rx = gx = mx; ry = gy = my; visible = true; document.documentElement.classList.add("has-cursor"); }
+    const target = event.target instanceof Element ? event.target : null;
+    text = Boolean(target?.closest(TEXT));
+    const nextSnap = text ? null : target?.closest(SNAP) || null;
+    if (nextSnap !== snap) {
+      release();
+      snap = nextSnap;
+      if (snap && snap.matches(MAGNET)) { magnet = snap; magnet.classList.add("is-magnetic"); }
+    }
+    grow = !snap && !text && Boolean(target?.closest(GROW));
+    const dark = Boolean(target?.closest(DARK)) && !target?.closest(".footer-cta .button");
+    [ring, dot, glow].forEach((element) => element.classList.toggle("is-dark", dark));
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => {
+    visible = false; release(); snap = null;
+    document.documentElement.classList.remove("has-cursor");
+  });
+  document.addEventListener("pointerdown", () => { press = .86; });
+  document.addEventListener("pointerup", () => { press = 1; });
+  window.addEventListener("scroll", () => { if (snap && !snap.matches(":hover")) { release(); snap = null; } }, { passive: true });
+
+  const frame = () => {
+    let cx = mx, cy = my, tw = 30, th = 30, tr = 15;
+    if (snap && snap.isConnected) {
+      const box = snap.getBoundingClientRect();
+      const bx = box.left + box.width / 2, by = box.top + box.height / 2;
+      cx = bx + (mx - bx) * .12; cy = by + (my - by) * .12;
+      tw = box.width + 14; th = box.height + 12;
+      if (!radiusOf.has(snap)) radiusOf.set(snap, parseFloat(getComputedStyle(snap).borderTopLeftRadius) || 8);
+      tr = Math.min(radiusOf.get(snap) + 6, th / 2);
+      if (magnet) magnet.style.translate = `${((mx - bx) * .16).toFixed(1)}px ${((my - by) * .22).toFixed(1)}px`;
+    } else if (text) { tw = 3; th = 28; tr = 2; }
+    else if (grow) { tw = th = 62; tr = 31; }
+    rx += (cx - rx) * .2; ry += (cy - ry) * .2;
+    rw += (tw - rw) * .2; rh += (th - rh) * .2; rr += (tr - rr) * .2;
+    gx += (mx - gx) * .07; gy += (my - gy) * .07;
+    ring.style.width = rw.toFixed(1) + "px";
+    ring.style.height = rh.toFixed(1) + "px";
+    ring.style.borderRadius = rr.toFixed(1) + "px";
+    ring.style.transform = `translate3d(${(rx - rw / 2).toFixed(1)}px, ${(ry - rh / 2).toFixed(1)}px, 0) scale(${press})`;
+    ring.classList.toggle("is-snap", Boolean(snap));
+    ring.classList.toggle("is-grow", grow);
+    ring.classList.toggle("is-text", text);
+    dot.style.transform = `translate3d(${mx - 3}px, ${my - 3}px, 0) scale(${snap || text ? 0 : 1})`;
+    glow.style.transform = `translate3d(${(gx - 260).toFixed(1)}px, ${(gy - 260).toFixed(1)}px, 0)`;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 
   document.addEventListener("click", (event) => {
+    const dark = event.target instanceof Element && Boolean(event.target.closest(DARK));
     const burst = document.createElement("span");
-    burst.className = "cursor-burst";
-    if (event.target instanceof Element && event.target.closest(DARK)) burst.classList.add("is-dark");
+    burst.className = "cursor-burst" + (dark ? " is-dark" : "");
     burst.style.left = event.clientX + "px";
     burst.style.top = event.clientY + "px";
     document.body.append(burst);
     burst.addEventListener("animationend", () => burst.remove());
+    for (let k = 0; k < 8; k++) {
+      const spark = document.createElement("span");
+      const angle = (k / 8) * Math.PI * 2 + Math.random() * .4;
+      const distance = 22 + Math.random() * 16;
+      spark.className = "cursor-spark" + (dark ? " is-dark" : "");
+      spark.style.left = event.clientX + "px";
+      spark.style.top = event.clientY + "px";
+      spark.style.setProperty("--dx", (Math.cos(angle) * distance).toFixed(1) + "px");
+      spark.style.setProperty("--dy", (Math.sin(angle) * distance).toFixed(1) + "px");
+      document.body.append(spark);
+      spark.addEventListener("animationend", () => spark.remove());
+    }
   });
 
   document.addEventListener("pointerdown", (event) => {
