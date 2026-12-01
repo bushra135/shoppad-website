@@ -14,6 +14,11 @@ const siteConfig = {
   supervisorAr: "د. عبدالله القدومي",
   universityEn: "",   // e.g. "University name · Senior Project 2026"
   universityAr: "",   // e.g. "اسم الجامعة · مشروع التخرج 2026"
+
+  // Contact form delivery. FormSubmit (free, no account) emails each message to formEmail.
+  // The very first message sends an activation link to that inbox; click it once.
+  // After the domain email exists, set contactEmail and formEmail to it.
+  formEmail: "bushraal7amri@gmail.com",
 };
 
 const languageToggle = document.querySelector("#language-toggle");
@@ -23,9 +28,10 @@ const contactForm = document.querySelector("#contact-form");
 const formFeedback = document.querySelector("#form-feedback");
 const demoVideo = document.querySelector("#demo-video");
 const videoPlayButton = document.querySelector("#video-play");
-const videoShell = demoVideo.closest(".video-shell");
 let currentLanguage = "en";
 
+function setUpDemoVideo() {
+const videoShell = demoVideo.closest(".video-shell");
 // The narration is embedded in the MP4 itself, so sound always stays in sync.
 // Playback starts from a user click, which browsers allow to play with sound.
 function playDemoWithSound() {
@@ -136,27 +142,29 @@ if ("IntersectionObserver" in window) {
   }, { threshold: 0 }).observe(demoVideo);
 }
 
+}
+
+
+
+if (demoVideo) setUpDemoVideo();
+
 // Header shadow once the page is scrolled, and highlight the section in view.
 const siteHeader = document.querySelector(".site-header");
 const updateHeader = () => siteHeader.classList.toggle("is-scrolled", window.scrollY > 8);
 updateHeader();
 window.addEventListener("scroll", updateHeader, { passive: true });
 
-if ("IntersectionObserver" in window) {
-  const navMap = new Map();
-  navigationLinks.querySelectorAll('a[href^="#"]').forEach((link) => {
-    const section = document.querySelector(link.getAttribute("href"));
-    if (section) navMap.set(section, link);
-  });
-  const sectionObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      navMap.forEach((link) => link.classList.remove("is-active"));
-      navMap.get(entry.target)?.classList.add("is-active");
-    });
-  }, { rootMargin: "-45% 0px -50% 0px" });
-  navMap.forEach((_, section) => sectionObserver.observe(section));
-}
+// Mark the current page in the menu.
+const currentPage = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
+document.querySelectorAll(".nav-links a, .footer-col a").forEach((link) => {
+  const href = link.getAttribute("href") || "";
+  const target = href.split("#")[0].replace(/\.html$/, "");
+  if (href.includes("#")) return;
+  if (target === currentPage || (target === "index" && currentPage === "")) {
+    link.classList.add("is-active");
+    if (link.closest(".nav-links")) link.setAttribute("aria-current", "page");
+  }
+});
 
 function applyLanguage(language) {
   currentLanguage = language;
@@ -175,8 +183,11 @@ function applyLanguage(language) {
   languageToggle.textContent = isArabic ? "English" : "العربية";
   languageToggle.setAttribute("aria-label", isArabic ? "Switch to English" : "التبديل إلى العربية");
   languageToggle.setAttribute("lang", isArabic ? "en" : "ar");
-  formFeedback.textContent = "";
-  formFeedback.classList.remove("is-error");
+  if (formFeedback) {
+    formFeedback.textContent = "";
+    formFeedback.classList.remove("is-error");
+  }
+  try { localStorage.setItem("shoppad-language", language); } catch {}
 }
 
 languageToggle.addEventListener("click", () => {
@@ -247,31 +258,55 @@ if (siteConfig.contactEmail && footerEmail) {
   footerEmail.hidden = false;
 }
 
-contactForm.addEventListener("submit", (event) => {
+function showFormMessage(en, ar, isError) {
+  formFeedback.dataset.en = en;
+  formFeedback.dataset.ar = ar;
+  formFeedback.textContent = currentLanguage === "ar" ? ar : en;
+  formFeedback.classList.toggle("is-error", Boolean(isError));
+}
+contactForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!contactForm.reportValidity()) return;
-
-  if (!siteConfig.contactEmail) {
-    formFeedback.textContent = currentLanguage === "ar"
-      ? "شكراً لك! إرسال الرسائل غير مفعّل بعد في هذه النسخة التجريبية من الموقع."
-      : "Thank you! Message delivery isn’t switched on yet in this preview of the site.";
-    formFeedback.classList.add("is-error");
-    return;
-  }
-
   const formData = new FormData(contactForm);
-  const subject = encodeURIComponent(`ShopPad enquiry from ${formData.get("name")}`);
-  const body = encodeURIComponent(
-    `Name: ${formData.get("name")}\nReply to: ${formData.get("email")}\n\n${formData.get("message")}`,
-  );
-  window.location.href = `mailto:${siteConfig.contactEmail}?subject=${subject}&body=${body}`;
-  formFeedback.textContent = currentLanguage === "ar"
-    ? "سيتم فتح تطبيق البريد لإرسال رسالتك."
-    : "Your email app will open with your message ready to send.";
-  formFeedback.classList.remove("is-error");
+  if (formData.get("_honey")) return; // spam bot filled the hidden field
+  const to = siteConfig.formEmail || siteConfig.contactEmail;
+  const submit = contactForm.querySelector('[type="submit"]');
+  submit.disabled = true;
+  showFormMessage("Sending…", "جارٍ الإرسال…");
+  try {
+    const response = await fetch(`https://formsubmit.co/ajax/${to}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        name: formData.get("name"),
+        email: formData.get("email"),
+        message: formData.get("message"),
+        _subject: `ShopPad website enquiry from ${formData.get("name")}`,
+        _replyto: formData.get("email"),
+        _template: "table",
+        _captcha: "false",
+      }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || String(result.success) === "false") throw new Error(result.message || response.status);
+    contactForm.reset();
+    showFormMessage("Thank you. Your message has been sent and we will reply by email.", "شكراً لك. تم إرسال رسالتك وسنرد عليك بالبريد الإلكتروني.");
+  } catch (error) {
+    console.warn("Contact form delivery failed, falling back to email app:", error);
+    const subject = encodeURIComponent(`ShopPad enquiry from ${formData.get("name")}`);
+    const body = encodeURIComponent(`Name: ${formData.get("name")}
+Reply to: ${formData.get("email")}
+
+${formData.get("message")}`);
+    window.location.href = `mailto:${siteConfig.contactEmail}?subject=${subject}&body=${body}`;
+    showFormMessage("We couldn't send it from the page, so your email app has opened with the message ready.", "تعذّر الإرسال من الصفحة، لذلك فُتح تطبيق البريد والرسالة جاهزة.", true);
+  } finally {
+    submit.disabled = false;
+  }
 });
 
-document.querySelector("#current-year").textContent = new Date().getFullYear();
+const yearElement = document.querySelector("#current-year");
+if (yearElement) yearElement.textContent = new Date().getFullYear();
 
 // Team section, built from siteConfig so names live in one place.
 function initialsOf(name) {
@@ -283,8 +318,9 @@ function bilingual(element, en, ar) {
   element.textContent = element.dataset[currentLanguage];
   return element;
 }
-if (siteConfig.team.length) {
-  const teamGrid = document.querySelector("#team-grid");
+const teamGrid = document.querySelector("#team-grid");
+if (siteConfig.team.length) document.querySelectorAll(".team-link").forEach((link) => { link.hidden = false; });
+if (siteConfig.team.length && teamGrid) {
   siteConfig.team.forEach((member) => {
     const card = document.createElement("article");
     card.className = "team-card reveal";
@@ -330,9 +366,9 @@ if (siteConfig.team.length) {
     teamGrid.append(card);
   }
   const projectLine = document.querySelector("#team-project-line");
-  if (siteConfig.universityEn) bilingual(projectLine, siteConfig.universityEn, siteConfig.universityAr);
-  document.querySelector("#team").hidden = false;
-  document.querySelectorAll(".team-link").forEach((link) => { link.hidden = false; });
+  if (siteConfig.universityEn && projectLine) bilingual(projectLine, siteConfig.universityEn, siteConfig.universityAr);
+  const teamSection = document.querySelector("#team");
+  if (teamSection) teamSection.hidden = false;
 }
 
 const revealElements = document.querySelectorAll(".reveal");
@@ -348,4 +384,172 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
   revealElements.forEach((element) => observer.observe(element));
 } else {
   revealElements.forEach((element) => element.classList.add("is-visible"));
+}
+
+// Keep the visitor's language when they move between pages (or ?lang=ar in a link).
+const requestedLanguage = new URLSearchParams(location.search).get("lang");
+let savedLanguage = null;
+try { savedLanguage = localStorage.getItem("shoppad-language"); } catch {}
+const startLanguage = requestedLanguage === "ar" || requestedLanguage === "en" ? requestedLanguage : savedLanguage;
+if (startLanguage === "ar") applyLanguage("ar");
+
+// Single page: highlight the menu link of the section in view.
+if ("IntersectionObserver" in window && navigationLinks) {
+  const navMap = new Map();
+  navigationLinks.querySelectorAll('a[href^="#"]').forEach((link) => {
+    const section = document.querySelector(link.getAttribute("href"));
+    if (section) navMap.set(section, link);
+  });
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      navMap.forEach((link) => link.classList.remove("is-active"));
+      navMap.get(entry.target)?.classList.add("is-active");
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  navMap.forEach((_, section) => sectionObserver.observe(section));
+}
+
+// Inside the app: as the visitor scrolls, one phone turns and walks through the app screens.
+const story = document.getElementById("story");
+if (story) {
+  const texts = [...story.querySelectorAll(".story-text")];
+  const screens = [...story.querySelectorAll(".story-shot")];
+  const stepButtons = [...story.querySelectorAll(".story-step")];
+  const bar = story.querySelector(".story-bar i");
+  const phone = story.querySelector(".story-phone");
+  const sticky = story.querySelector(".story-sticky");
+  const steps = texts.length;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let shown = -1;
+
+  const show = (step) => {
+    if (step === shown) return;
+    shown = step;
+    texts.forEach((text, index) => {
+      text.classList.toggle("is-active", index === step);
+      text.classList.toggle("is-past", index < step);
+    });
+    stepButtons.forEach((button, index) => button.classList.toggle("is-active", index === step));
+    screens.forEach((screen) => {
+      const at = +screen.dataset.step;
+      screen.classList.toggle("is-active", at === step);
+      screen.classList.toggle("is-behind", at < step);
+    });
+  };
+
+  const update = () => {
+    const box = story.getBoundingClientRect();
+    const range = Math.max(1, box.height - sticky.offsetHeight);
+    const progress = Math.min(1, Math.max(0, -box.top / range));
+    show(Math.min(steps - 1, Math.floor(progress * steps)));
+    if (bar) bar.style.width = (progress * 100).toFixed(1) + "%";
+    if (!reduceMotion && phone) {
+      const swing = Math.sin(progress * Math.PI * steps);
+      const side = document.documentElement.dir === "rtl" ? 1 : -1;
+      phone.style.setProperty("--ry", (side * (10 + swing * 12)).toFixed(2) + "deg");
+      phone.style.setProperty("--rx", (4 + Math.cos(progress * Math.PI * 2) * 3).toFixed(2) + "deg");
+      phone.style.setProperty("--rz", (swing * -2.5).toFixed(2) + "deg");
+    }
+  };
+
+  const setTop = () => {
+    const header = document.querySelector(".site-header");
+    if (header) story.style.setProperty("--story-top", header.offsetHeight + "px");
+  };
+  stepButtons.forEach((button, index) => button.addEventListener("click", () => {
+    const box = story.getBoundingClientRect();
+    const range = box.height - sticky.offsetHeight;
+    window.scrollTo({ top: scrollY + box.top + range * (index + 0.3) / steps, behavior: reduceMotion ? "auto" : "smooth" });
+  }));
+  let ticking = false;
+  window.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; update(); });
+  }, { passive: true });
+  window.addEventListener("resize", () => { setTop(); update(); });
+  setTop();
+  update();
+}
+
+// Reading progress under the header.
+if (siteHeader) {
+  const progress = document.createElement("div");
+  progress.className = "scroll-progress";
+  progress.setAttribute("aria-hidden", "true");
+  progress.innerHTML = "<i></i>";
+  siteHeader.appendChild(progress);
+  const fill = progress.firstChild;
+  let pending = false;
+  const paint = () => {
+    pending = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    fill.style.transform = "scaleX(" + (max > 0 ? Math.min(1, scrollY / max) : 0).toFixed(4) + ")";
+  };
+  window.addEventListener("scroll", () => { if (!pending) { pending = true; requestAnimationFrame(paint); } }, { passive: true });
+  window.addEventListener("resize", paint);
+  paint();
+}
+
+// Section dots on the side, one per section on this page (desktop only, shown when a page has 3+ sections).
+(() => {
+  const sections = [...document.querySelectorAll("main > section[id]")].filter((section) => !section.hidden);
+  if (sections.length < 3) return;
+  const names = {
+    home: ["Home", "الرئيسية"], about: ["About", "من نحن"], team: ["Team", "الفريق"], solutions: ["Solutions", "الحلول"],
+    features: ["Features", "المزايا"], screens: ["Inside the app", "داخل التطبيق"], "why-shoppad": ["Why ShopPad", "لماذا ShopPad"],
+    demo: ["Demo", "العرض"], contact: ["Contact", "تواصل معنا"],
+  };
+  const nav = document.createElement("nav");
+  nav.className = "side-dots";
+  nav.setAttribute("aria-label", "Sections");
+  const dots = sections.map((section) => {
+    const link = document.createElement("a");
+    link.href = "#" + section.id;
+    const label = document.createElement("span");
+    const [en, ar] = names[section.id] || [section.id, section.id];
+    label.dataset.en = en;
+    label.dataset.ar = ar;
+    label.textContent = currentLanguage === "ar" ? ar : en;
+    link.appendChild(label);
+    nav.appendChild(link);
+    return link;
+  });
+  document.body.appendChild(nav);
+  const mark = () => {
+    const middle = innerHeight * 0.45;
+    let active = 0;
+    sections.forEach((section, index) => { if (section.getBoundingClientRect().top <= middle) active = index; });
+    dots.forEach((dot, index) => dot.classList.toggle("is-on", index === active));
+  };
+  window.addEventListener("scroll", () => requestAnimationFrame(mark), { passive: true });
+  mark();
+})();
+
+// Cards lean toward the mouse with a soft light (desktop pointers only).
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const attachTilt = (card, strength) => {
+    if (card.dataset.tilt) return;
+    card.dataset.tilt = "1";
+    card.classList.add("tilt-card");
+    card.addEventListener("mousemove", (event) => {
+      const box = card.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width;
+      const y = (event.clientY - box.top) / box.height;
+      card.style.setProperty("--sx", (x * 100).toFixed(1) + "%");
+      card.style.setProperty("--sy", (y * 100).toFixed(1) + "%");
+      if (strength) {
+        card.classList.add("is-tilting");
+        card.style.transform = `perspective(900px) rotateX(${((0.5 - y) * strength).toFixed(2)}deg) rotateY(${((x - 0.5) * strength).toFixed(2)}deg) translateY(-4px)`;
+      }
+    });
+    card.addEventListener("mouseleave", () => {
+      card.classList.remove("is-tilting");
+      card.style.transform = "";
+    });
+  };
+  document.querySelectorAll(".solution-card, .mvo-card, .edge-card, .tech-block, .team-card").forEach((card) => attachTilt(card, 6));
+  document.querySelectorAll(".feature-card").forEach((card) => attachTilt(card, 0));
 }

@@ -1,0 +1,84 @@
+{
+  "hosting": {
+    "site": "shoppad-website",
+    "public": ".",
+    "cleanUrls": true,
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "downloads/**",
+      "video-output/**",
+      "*.py",
+      "*.md",
+      "_headers",
+      "logo-concepts.html",
+      "assets/screens/**",
+      "assets/shoppad-demo.mp4",
+      "assets/shoppad-demo-site.mp4",
+      "assets/shoppad-demo-silent-en.mp4",
+      "assets/shoppad-demo-en.mp4",
+      "assets/shoppad-demo-ar.mp4",
+      "assets/shoppad-demo-en.vtt",
+      "assets/shoppad-demo-ar.vtt",
+      "assets/shoppad-demo-voice.mp3",
+      "assets/*.wav",
+      "tools/**"
+    ],
+    "headers": [
+      {
+        "source": "/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "assets/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(css|js)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400"
+          }
+        ]
+      }
+    ]
+  }
+}

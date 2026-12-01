@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8fc">
+    <meta name="description" content="ShopPad turns a smartphone into a complete point of sale for small shops in Bahrain: barcode checkout, stock management, sales reports and an in-app assistant, in English and Arabic.">
+    <title>ShopPad demo | Watch the video and try the app</title>
+    <link rel="icon" href="assets/shoppad-logo.png" type="image/png">
+    <script>try{if(sessionStorage.getItem("shoppad-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("no-intro");else sessionStorage.setItem("shoppad-intro","1")}catch(e){document.documentElement.classList.add("no-intro")}</script>
+    <link rel="stylesheet" href="styles.css?v=85">
+    <script src="subtitles.js?v=85" defer></script>
+    <script src="script.js?v=85" defer></script>
+  </head>
+  <body class="subpage page-demo">
+    <div class="intro" aria-hidden="true"><div class="intro-mark"><img src="assets/shoppad-logo.png" alt="" width="64" height="64"><span>Shop<span class="brand-accent">Pad</span></span></div><i class="intro-bar"></i></div>
+    <a class="skip-link" href="#main" data-en="Skip to content" data-ar="تخطي إلى المحتوى">Skip to content</a>
+
+    <header class="site-header">
+      <nav class="nav-shell" aria-label="Main navigation" data-aria-en="Main navigation" data-aria-ar="القائمة الرئيسية">
+        <a class="brand" href="index.html" aria-label="ShopPad home">
+          <img src="assets/shoppad-logo.png" alt="" width="42" height="42">
+          <span>Shop<span class="brand-accent">Pad</span></span>
+        </a>
+        <div class="nav-links" id="nav-links">
+          <a href="about.html" data-en="About" data-ar="من نحن">About</a>
+          <a href="about.html#team" class="team-link" data-en="Team" data-ar="الفريق" hidden>Team</a>
+          <a href="solutions.html" data-en="Solutions" data-ar="الحلول">Solutions</a>
+          <a href="features.html" data-en="Features" data-ar="المزايا">Features</a>
+          <a href="demo.html" data-en="Demo" data-ar="عرض توضيحي">Demo</a>
+          <a href="contact.html" data-en="Contact" data-ar="تواصل معنا">Contact</a>
+        </div>
+        <div class="nav-actions">
+          <button class="language-toggle" id="language-toggle" type="button" aria-label="Switch to Arabic" lang="ar">العربية</button>
+          <a class="button button-small button-dark nav-cta" href="contact.html">
+            <span data-en="Contact us" data-ar="تواصل معنا">Contact us</span>
+            <span class="button-arrow" aria-hidden="true">→</span>
+          </a>
+          <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+            <span></span><span></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="section section-demo" id="demo">
+        <div class="section-wrap demo-grid">
+          <div class="demo-copy reveal">
+            <span class="eyebrow eyebrow-light"><span data-en="Demo" data-ar="العرض التوضيحي">Demo</span></span>
+            <h2 data-en="See a full sale in under two minutes" data-ar="شاهد عملية بيع كاملة في أقل من دقيقتين">See a full sale in under two minutes</h2>
+            <p data-en="Follow a store from setup to scanning, payment and the day’s reports. Narrated in English, using real screens from the app." data-ar="تابع المتجر من الإعداد إلى المسح والدفع وتقارير اليوم، مع تعليق صوتي بالإنجليزية ولقطات حقيقية من التطبيق.">Follow a store from setup to scanning, payment and the day’s reports. Narrated in English, using real screens from the app.</p>
+            <ul class="demo-points">
+              <li data-en="Owner &amp; cashier setup" data-ar="إعداد المالك والكاشير">Owner &amp; cashier setup</li>
+              <li data-en="Barcode checkout &amp; payment" data-ar="البيع بالباركود والدفع">Barcode checkout &amp; payment</li>
+              <li data-en="Reports &amp; offline sales" data-ar="التقارير والبيع دون إنترنت">Reports &amp; offline sales</li>
+            </ul>
+            <a class="button button-white" href="https://shoppad-f3d43.web.app/" target="_blank" rel="noopener noreferrer"><span data-en="Try the web app" data-ar="جرّب التطبيق على الويب">Try the web app</span><span class="button-arrow button-arrow-external" aria-hidden="true">↗</span></a>
+          </div>
+          <div class="demo-frame reveal">
+            <div class="video-shell">
+              <video id="demo-video" class="demo-video" playsinline preload="metadata" poster="assets/shoppad-demo-poster.jpg" lang="en" aria-label="ShopPad product demo with English narration" data-aria-en="ShopPad product demo with English narration" data-aria-ar="فيديو عرض منتج ShopPad مع تعليق صوتي إنجليزي">
+                <source src="assets/shoppad-demo-narrated.mp4?v=2" type='video/mp4; codecs="avc1.640028, mp4a.40.2"'>
+                <source src="assets/shoppad-demo-narrated.webm?v=1" type='video/webm; codecs="vp9, opus"'>
+                <span data-en="Your browser does not support embedded video." data-ar="متصفحك لا يدعم عرض الفيديو المضمّن.">Your browser does not support embedded video.</span>
+              </video>
+              <button class="video-play" id="video-play" type="button" aria-controls="demo-video" aria-label="Play the demo with sound" data-aria-en="Play the demo with sound" data-aria-ar="شغّل العرض التوضيحي مع الصوت">
+                <span class="video-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span>
+              </button>
+              <div class="video-subtitle" id="video-subtitle" aria-live="off" hidden><span></span></div>
+            </div>
+            <div class="video-meta">
+              <p class="video-caption"><span class="video-caption-dot" aria-hidden="true"></span><span data-en="Real app screens · English narration" data-ar="لقطات حقيقية من التطبيق · تعليق صوتي بالإنجليزية">Real app screens · English narration</span></p>
+              <div class="subtitle-switch" role="group" aria-label="Subtitles" data-aria-en="Subtitles" data-aria-ar="الترجمة">
+                <span class="subtitle-switch-label" aria-hidden="true">CC</span>
+                <button type="button" data-subtitles="off" aria-pressed="true" data-en="Off" data-ar="بدون">Off</button>
+                <button type="button" data-subtitles="en" aria-pressed="false" lang="en">English</button>
+                <button type="button" data-subtitles="ar" aria-pressed="false" lang="ar">العربية</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="section-wrap footer-grid">
+        <div class="footer-about">
+          <a class="brand footer-brand" href="index.html"><img src="assets/shoppad-logo.png" alt="" width="38" height="38"><span>Shop<span class="brand-accent">Pad</span></span></a>
+          <p data-en="A smartphone point of sale for small shops in Bahrain." data-ar="نقطة بيع على الجوال للمتاجر الصغيرة في البحرين.">A smartphone point of sale for small shops in Bahrain.</p>
+        </div>
+        <nav class="footer-col" aria-label="Footer">
+          <h4 data-en="Explore" data-ar="تصفّح">Explore</h4>
+          <a href="about.html" data-en="About" data-ar="من نحن">About</a><a href="about.html#team" class="team-link" data-en="Team" data-ar="الفريق" hidden>Team</a><a href="solutions.html" data-en="Solutions" data-ar="الحلول">Solutions</a><a href="features.html" data-en="Features" data-ar="المزايا">Features</a><a href="demo.html" data-en="Demo" data-ar="عرض توضيحي">Demo</a><a href="https://shoppad-f3d43.web.app/" target="_blank" rel="noopener noreferrer" data-en="Web app ↗" data-ar="تطبيق الويب ↗">Web app ↗</a>
+        </nav>
+        <div class="footer-col">
+          <h4 data-en="Get in touch" data-ar="تواصل معنا">Get in touch</h4>
+          <a id="footer-email" href="contact.html" hidden></a>
+          <span id="footer-linkedin"></span>
+          <a href="contact.html" data-en="Send us a message" data-ar="أرسل لنا رسالة">Send us a message</a>
+        </div>
+      </div>
+      <div class="section-wrap footer-bottom"><span>© <span id="current-year"></span> ShopPad</span></div>
+    </footer>
+  </body>
+</html>
