@@ -553,3 +553,81 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches
   document.querySelectorAll(".solution-card, .mvo-card, .edge-card, .tech-block, .team-card").forEach((card) => attachTilt(card, 6));
   document.querySelectorAll(".feature-card").forEach((card) => attachTilt(card, 0));
 }
+
+// Demo tour: the phone plays the four app screens by itself, in step with the cards
+// around it. It only runs while the section is on screen.
+const tour = document.getElementById("tour");
+if (tour) {
+  const cards = [...tour.querySelectorAll(".tour-card")];
+  const screens = [...tour.querySelectorAll(".story-shot")];
+  const phone = tour.querySelector(".tour-phone");
+  const stage = tour.querySelector(".tour-stage");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let step = 0;
+  let timer = 0;
+  let visible = false;
+
+  const show = (index) => {
+    step = (index + screens.length) % screens.length;
+    screens.forEach((screen, i) => {
+      screen.classList.toggle("is-active", i === step);
+      screen.classList.toggle("is-behind", i === (step - 1 + screens.length) % screens.length);
+    });
+    cards.forEach((card, i) => {
+      card.classList.toggle("is-active", i === step);
+      card.setAttribute("aria-pressed", String(i === step));
+      card.style.setProperty("--dwell", card.dataset.dwell + "ms");
+    });
+    tour.dataset.step = String(step);
+  };
+  const schedule = () => {
+    clearTimeout(timer);
+    if (!visible || reduce) return;
+    timer = setTimeout(() => { show(step + 1); schedule(); }, Number(cards[step].dataset.dwell) || 8000);
+  };
+  cards.forEach((card, i) => card.addEventListener("click", () => { show(i); schedule(); }));
+  show(0);
+  tour.classList.toggle("is-static", reduce);
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      tour.classList.toggle("is-running", visible && !reduce);
+      if (visible) { show(step); schedule(); } else clearTimeout(timer);
+    }, { threshold: 0.35 }).observe(stage);
+  } else { visible = true; schedule(); }
+
+  // A gentle 3D lean toward the pointer on desktop.
+  if (!reduce && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    stage.addEventListener("mousemove", (event) => {
+      const box = stage.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width - 0.5;
+      const y = (event.clientY - box.top) / box.height - 0.5;
+      phone.style.setProperty("--ry", (x * 14).toFixed(2) + "deg");
+      phone.style.setProperty("--rx", (-y * 10).toFixed(2) + "deg");
+    });
+    stage.addEventListener("mouseleave", () => { phone.style.setProperty("--ry", "0deg"); phone.style.setProperty("--rx", "0deg"); });
+  }
+}
+
+// The narrated video opens in a window over the page and starts with sound.
+const demoDialog = document.getElementById("demo-dialog");
+const tourWatch = document.getElementById("tour-watch");
+if (demoDialog && tourWatch && typeof demoDialog.showModal === "function") {
+  tourWatch.addEventListener("click", () => {
+    demoDialog.showModal();
+    document.documentElement.classList.add("has-dialog");
+    if (videoPlayButton) videoPlayButton.click();
+  });
+  document.getElementById("tour-close").addEventListener("click", () => demoDialog.close());
+  demoDialog.addEventListener("click", (event) => { if (event.target === demoDialog) demoDialog.close(); });
+  demoDialog.addEventListener("close", () => {
+    document.documentElement.classList.remove("has-dialog");
+    if (demoVideo && !demoVideo.paused) demoVideo.pause();
+  });
+} else if (demoDialog && tourWatch) {
+  // Very old browsers: show the video in the page instead.
+  demoDialog.setAttribute("open", "");
+  demoDialog.classList.add("is-inline");
+  tourWatch.hidden = true;
+}
