@@ -1,53 +1,60 @@
 # Publishing the ShopPad website
 
-## Current status (30 November 2026)
+## Current status (1 December 2026)
 
 | Item | Status |
 |---|---|
-| Live website | **https://shoppad-website.web.app** (HTTPS, permanent address, no expiry) |
-| Hosting | Firebase Hosting, free Spark plan. Site `shoppad-website` inside the Firebase project `shoppad-f3d43` |
-| Account owner | The Google account bushraal7amri@gmail.com, the same one that owns the ShopPad app |
-| ShopPad app | Not affected. It stays at https://shoppad-f3d43.web.app (a separate Hosting site) |
-| Custom domain | Not bought yet. Buying one costs money and needs approval |
-| Domain email | Not set up yet, because it needs the domain first |
+| Live website | **https://shoppad.store** (also https://www.shoppad.store) |
+| Domain | `shoppad.store`, registered at Spaceship for one year (auto-renew off). DNS is on Cloudflare (free plan, nameservers `cory`/`mary.ns.cloudflare.com`) |
+| Hosting | Cloudflare Pages, free plan, project `shoppad` (https://shoppad.pages.dev). Unlimited bandwidth, HTTPS certificate issued automatically |
+| Backup copy | Firebase Hosting site `shoppad-website` in project `shoppad-f3d43`: https://shoppad-website.web.app |
+| Domain email | `info@shoppad.store` forwards to the team Gmail through Cloudflare Email Routing (free) |
+| ShopPad app | Not affected. It stays at https://shoppad-f3d43.web.app |
 | Android APK | Not published. `apkUrl` in `script.js` is empty, so the download buttons are hidden |
-
-The free plan includes about 10 GB of storage and 360 MB of downloads a day. A full play of the demo video uses about 25 MB. If traffic ever grows past that, upgrade to the Blaze plan (pay as you go) or move to Cloudflare Pages.
 
 ## Redeploying after a change
 
-The config is already in this folder (`firebase.json` and `.firebaserc`). From this folder, run:
+From this folder:
 
 ```powershell
-firebase deploy --only hosting
+python tools/make_pages.py      # rebuild the five pages from index.html
+python tools/build_site.py      # copy the public files into dist/
+npx wrangler pages deploy dist --project-name shoppad --branch main
 ```
 
-This publishes to the same address. It only touches the `shoppad-website` site and never the app. `firebase.json` lists the files that are not uploaded: drafts, the old video versions, `downloads/`, `video-output/`, and the Markdown notes.
+`build_site.py` uses the ignore list in `firebase.json`, so drafts, old videos, `video-output/` and the notes are never uploaded. Run the `wrangler` command from a folder without `wrangler.jsonc` (or move into `dist`) if wrangler complains about that file. Sign in once with `npx wrangler login`.
 
-If Firebase asks you to sign in again, run `firebase login` once.
+To refresh the Firebase backup as well: `firebase deploy --only hosting --project shoppad-f3d43`. That only touches the `shoppad-website` site, never the app.
+
+## DNS records (Cloudflare → shoppad.store → DNS)
+
+| Type | Name | Content | Purpose |
+|---|---|---|---|
+| CNAME (proxied) | `@` | `shoppad.pages.dev` | Website |
+| CNAME (proxied) | `www` | `shoppad.pages.dev` | Website |
+| MX ×3, TXT (SPF), TXT (DKIM) | `@` | added by Email Routing | `info@` forwarding |
+
+**SSL/TLS → Edge Certificates → Always Use HTTPS** is on.
 
 ## Editing
 
-- **Text:** every visible sentence is in `index.html`. After changing it, run `python tools/make_pages.py` to rebuild `about.html`, `solutions.html`, `features.html`, `demo.html` and `contact.html` from it. Do not edit those five files by hand. English is the text between the tags and in `data-en`; Arabic is in `data-ar`. Change both.
-- **Team, emails, LinkedIn, APK link, contact form address:** these are in `siteConfig` at the top of `script.js`.
-- **Look:** `styles.css`. New rules are added at the end of the file.
-- **Cached files:** after changing `styles.css` or `script.js`, raise the `?v=` number in `index.html` (then run `python tools/make_pages.py`) so visitors get the new file.
+- **Text:** every visible sentence is in `index.html`. After changing it, run `python tools/make_pages.py`. Do not edit the five generated pages by hand. English is in the tag text and `data-en`; Arabic is in `data-ar`. Change both.
+- **Team, emails, LinkedIn, APK link, contact form address:** `siteConfig` at the top of `script.js`.
+- **Look:** `styles.css`.
+- **Cached files:** after changing `styles.css` or `script.js`, raise the `?v=` number in `index.html`, then run `make_pages.py`.
 
 ## Contact form
 
-Messages are sent through FormSubmit (free) to `formEmail` in `script.js`. The first message triggers a one-time activation email to that inbox. Click the link in it once. If sending fails, the visitor's email app opens with the message ready.
+Messages go through FormSubmit (free) to `formEmail` (`info@shoppad.store`), which forwards to Gmail. The first message triggers a one-time activation email; click its link once. If sending fails, the visitor's email app opens with the message ready.
 
-## Custom domain (after approval)
+## Domain email
 
-1. Buy the domain, for example from Cloudflare Registrar or Namecheap (about USD 10–15 a year for `.com`).
-2. In the Firebase console, go to **Hosting → shoppad-website → Add custom domain**. Add the TXT and A records it shows at the domain's DNS. Firebase issues the HTTPS certificate automatically.
+Cloudflare → shoppad.store → **Email → Email Routing → Routing rules**: `info@shoppad.store` → team Gmail. More addresses can be added there for free. Replies are sent from Gmail; to reply as `info@`, add it in Gmail under **Settings → Accounts → Send mail as** (needs an SMTP service, optional).
 
-## Domain email (after the domain exists)
+## Renewal
 
-1. Sign up for Zoho Mail's **Forever Free** plan (up to 5 mailboxes, send and receive) and add the domain.
-2. Add Zoho's TXT, MX, SPF and DKIM records at the domain's DNS, then create `hello@<domain>`.
-3. In `script.js`, set `contactEmail` and `formEmail` to that address and redeploy.
+Auto-renew is off at Spaceship. Renew `shoppad.store` before 1 December 2027 if the site should stay online at this address.
 
 ## APK download (optional)
 
-Firebase's free download allowance is too small for an 82 MB file. Publish `ShopPad.apk` as a GitHub Release, put the download link in `apkUrl` in `script.js`, and redeploy.
+Publish `ShopPad.apk` as a GitHub Release, put the link in `apkUrl` in `script.js`, and redeploy.

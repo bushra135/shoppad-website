@@ -1,5 +1,5 @@
 const siteConfig = {
-  contactEmail: "bushraal7amri@gmail.com",
+  contactEmail: "info@shoppad.store",
   linkedinUrl: "https://www.linkedin.com/in/bushra-alamri-aba020298",
   linkedinLabelEn: "Connect with Bushra on LinkedIn",
   linkedinLabelAr: "تواصل مع بشرى على LinkedIn",
@@ -17,8 +17,8 @@ const siteConfig = {
 
   // Contact form delivery. FormSubmit (free, no account) emails each message to formEmail.
   // The very first message sends an activation link to that inbox; click it once.
-  // After the domain email exists, set contactEmail and formEmail to it.
-  formEmail: "bushraal7amri@gmail.com",
+  // info@shoppad.store forwards to the team inbox through Cloudflare Email Routing (free).
+  formEmail: "info@shoppad.store",
 };
 
 const languageToggle = document.querySelector("#language-toggle");

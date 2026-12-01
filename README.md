@@ -26,8 +26,7 @@ The live web app (https://shoppad-f3d43.web.app/) is linked from the header, the
 
 ## Before launch
 
-- `contactEmail` and `formEmail` currently use a personal Gmail address (set in `script.js`). Once the domain email exists, replace both with it (for example `hello@<domain>`). The Contact page lists every team member with an `email` or `linkedin`.
 - Review the demo screenshots and English voice-over, and provide an Arabic voice-over if one is required. The current Arabic option is subtitles only.
 - Confirm ShopPad's public website domain and any official company, team, location, privacy or legal details before publishing.
 
-The website is live at https://shoppad-website.web.app (Firebase Hosting, free plan). A custom domain is pending: a free one is being requested through the GitHub Student Developer Pack.
+The website is live at **https://shoppad.store** (Cloudflare Pages, free plan), with a backup copy at https://shoppad-website.web.app. `contactEmail` and `formEmail` use `info@shoppad.store`, which forwards to the team inbox through Cloudflare Email Routing. See [DEPLOY.md](DEPLOY.md).
