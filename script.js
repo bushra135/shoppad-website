@@ -772,7 +772,7 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches
   const MAGNET = ".button, .nav-cta, .language-toggle, .tour-close";
   const GROW = ".tour-card, .feature-card, .solution-card, .mvo-card, .team-card, .edge-card, .tech-block, a, button, label, select";
   const TEXT = "input, textarea";
-  const DARK = ".section-demo, .site-footer";
+  const DARK = ".section-demo, .site-footer, .hero";
   let mx = -200, my = -200, rx = -200, ry = -200, gx = -200, gy = -200;
   let rw = 30, rh = 30, rr = 15, press = 1, visible = false;
   let snap = null, grow = false, text = false, magnet = null;

@@ -1832,3 +1832,28 @@ html[dir="rtl"] main > .section-try { --gx: 100%; }
   .try-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .try-line.is-bump, .try-paper, .try-paper-check, .try-item.is-added .try-item-add { animation: none; } }
+/* ---------- Dark home hero (same navy as the demo) ---------- */
+.hero { position: relative; isolation: isolate; border-image: radial-gradient(70% 95% at 50% 0%, #1c3f70 0%, #132d50 50%, #0c1f3a 100%) fill 0 / / 0 100vw; }
+.hero::before { content: ""; position: absolute; z-index: -1; inset: 0 -50vw; background-image: radial-gradient(circle at 1px 1px, rgba(143,186,255,.16) 1px, transparent 1.6px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(55% 70% at 50% 45%, #000, transparent); mask-image: radial-gradient(55% 70% at 50% 45%, #000, transparent); pointer-events: none; }
+.hero h1 { color: #fff; }
+.hero h1 .h1-accent { color: #4f8cff; }
+.hero .eyebrow, .hero .eyebrow-plain { color: #8fb6ff; }
+.hero-description { color: #a9bdd8; }
+.hero-note { color: #8ea6c6; }
+.hero .text-link { color: #fff; }
+.hero .text-link span:last-child { color: #6ea0ff; }
+.hero .visual-orbit { border-color: rgba(143,186,255,.14); }
+.brand-strip { border-top-color: transparent; }
+/* header blends with the hero while the home page is at the top */
+body:not([data-start]) .site-header:not(.is-scrolled) { border-bottom-color: rgba(255,255,255,.08); background: rgba(16,42,76,.94); }
+body:not([data-start]) .site-header:not(.is-scrolled) .brand,
+body:not([data-start]) .site-header:not(.is-scrolled) .brand > span { color: #fff; }
+body:not([data-start]) .site-header:not(.is-scrolled) .brand-accent { color: #6ea0ff; }
+body:not([data-start]) .site-header:not(.is-scrolled) .language-toggle { border-color: rgba(255,255,255,.28); color: #fff; }
+body:not([data-start]) .site-header:not(.is-scrolled) .nav-cta { background: var(--blue); }
+body:not([data-start]) .site-header:not(.is-scrolled) .menu-toggle { border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.08); }
+body:not([data-start]) .site-header:not(.is-scrolled) .menu-toggle span { background: #fff; }
+@media (min-width: 721px) {
+  body:not([data-start]) .site-header:not(.is-scrolled) .nav-links a { color: #c9d7ea; }
+  body:not([data-start]) .site-header:not(.is-scrolled) .nav-links a:hover, body:not([data-start]) .site-header:not(.is-scrolled) .nav-links a.is-active { color: #fff; }
+}
