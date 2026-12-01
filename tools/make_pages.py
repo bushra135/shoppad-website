@@ -17,13 +17,13 @@ PAGES = {
     "about":     (["about", "team"], "About ShopPad | Team, mission and vision"),
     "solutions": (["solutions"], "ShopPad solutions | Point of sale for small retailers"),
     "features":  (["features", "screens", "why-shoppad"], "ShopPad features | Real tools for small shops"),
-    "demo":      (["demo"], "ShopPad demo | Watch the video and try the app"),
+    "demo":      (["demo", "try"], "ShopPad demo | Watch the video and try the app"),
     "contact":   (["contact"], "Contact ShopPad"),
 }
 # where each in-page anchor lives once the site has separate pages
 HOME_OF = {"home": "index", "about": "about", "team": "about", "solutions": "solutions",
            "features": "features", "screens": "features", "why-shoppad": "features",
-           "demo": "demo", "contact": "contact"}
+           "demo": "demo", "try": "demo", "contact": "contact"}
 
 
 def section(html, sid):

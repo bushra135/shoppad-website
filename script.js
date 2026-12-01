@@ -498,7 +498,7 @@ if (siteHeader) {
   if (sections.length < 3) return;
   const names = {
     home: ["Home", "الرئيسية"], about: ["About", "من نحن"], team: ["Team", "الفريق"], solutions: ["Solutions", "الحلول"],
-    features: ["Features", "المزايا"], screens: ["Inside the app", "داخل التطبيق"], "why-shoppad": ["Why ShopPad", "لماذا ShopPad"],
+    features: ["Features", "المزايا"], screens: ["Inside the app", "داخل التطبيق"], "why-shoppad": ["Why ShopPad", "لماذا ShopPad"], try: ["Try it", "جرّبه"],
     demo: ["Demo", "العرض"], contact: ["Contact", "تواصل معنا"],
   };
   const nav = document.createElement("nav");
@@ -635,7 +635,7 @@ if (demoDialog && tourWatch && typeof demoDialog.showModal === "function") {
 // reloading, and while scrolling the address bar and menu follow the section in view.
 (() => {
   const PAGE_OF = { home: "index", about: "about", team: "about", solutions: "solutions", features: "features",
-    screens: "features", "why-shoppad": "features", demo: "demo", contact: "contact" };
+    screens: "features", "why-shoppad": "features", demo: "demo", try: "demo", contact: "contact" };
   const FIRST = { index: "home", about: "about", solutions: "solutions", features: "features", demo: "demo", contact: "contact" };
   // Same titles as PAGES in tools/make_pages.py.
   const TITLES = { index: "ShopPad | Mobile point of sale for small shops in Bahrain",
@@ -853,4 +853,150 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches
     button.append(wave);
     wave.addEventListener("animationend", () => wave.remove());
   });
+}
+// Try it: a small working point of sale. Tap products to add them, adjust quantities,
+// choose a payment method and complete the sale to print a receipt.
+const tryPos = document.getElementById("try-pos");
+if (tryPos) {
+  const $ = (id) => document.getElementById(id);
+  const round3 = (value) => Math.round(value * 1000) / 1000;
+  const money = (value) => "BD " + value.toFixed(3);
+  const lang = () => (document.documentElement.lang === "ar" ? "ar" : "en");
+  const words = {
+    en: { cash: "Cash", benefit: "BenefitPay", subtotal: "Subtotal", vat: "VAT 10%", total: "Total", paid: "Paid", less: "Remove one", more: "Add one", receipt: "Receipt" },
+    ar: { cash: "نقداً", benefit: "BenefitPay", subtotal: "المجموع الفرعي", vat: "الضريبة 10%", total: "الإجمالي", paid: "الدفع", less: "إزالة واحد", more: "إضافة واحد", receipt: "إيصال" },
+  };
+  const cart = new Map();
+  let pay = "cash";
+  let receiptNo = 1;
+  let lastSale = null;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const totals = () => {
+    let subtotal = 0, count = 0;
+    cart.forEach((item) => { subtotal += item.price * item.qty; count += item.qty; });
+    subtotal = round3(subtotal);
+    const vat = $("try-vat").checked ? round3(subtotal * 0.1) : 0;
+    return { subtotal, vat, total: round3(subtotal + vat), count };
+  };
+
+  const render = (bumpId) => {
+    const w = words[lang()];
+    const lines = $("try-lines");
+    lines.querySelectorAll(".try-line").forEach((line) => line.remove());
+    cart.forEach((item, id) => {
+      const line = document.createElement("div");
+      line.className = "try-line" + (id === bumpId ? " is-bump" : "");
+      line.dataset.id = id;
+      line.innerHTML = `<img src="assets/products/${id}.webp" width="512" height="512" alt="">`
+        + `<span class="try-line-name"><b></b><small>${money(item.price)}</small></span>`
+        + `<span class="try-qty"><button type="button" data-act="dec" aria-label="${w.less}">−</button><b>${item.qty}</b><button type="button" data-act="inc" aria-label="${w.more}">+</button></span>`
+        + `<b class="try-line-total">${money(round3(item.price * item.qty))}</b>`;
+      line.querySelector(".try-line-name b").textContent = item[lang()];
+      lines.append(line);
+    });
+    const sum = totals();
+    $("try-empty").hidden = cart.size > 0;
+    $("try-count").textContent = String(sum.count);
+    $("try-subtotal").textContent = money(sum.subtotal);
+    $("try-vat-amount").textContent = money(sum.vat);
+    $("try-total").textContent = money(sum.total);
+    $("try-complete").disabled = cart.size === 0;
+    if (bumpId) lines.querySelector(`[data-id="${bumpId}"]`)?.scrollIntoView({ block: "nearest" });
+  };
+
+  const fly = (tile) => {
+    if (reduce) return;
+    const from = tile.querySelector("img").getBoundingClientRect();
+    const to = $("try-count").getBoundingClientRect();
+    const ghost = tile.querySelector("img").cloneNode();
+    ghost.className = "try-ghost";
+    Object.assign(ghost.style, { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px" });
+    document.body.append(ghost);
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    ghost.animate([
+      { transform: "translate(0, 0) scale(1)", opacity: 1 },
+      { transform: `translate(${dx * .55}px, ${dy * .55 - 60}px) scale(.7)`, opacity: 1, offset: .55 },
+      { transform: `translate(${dx}px, ${dy}px) scale(.2)`, opacity: .2 },
+    ], { duration: 650, easing: "cubic-bezier(.45,0,.3,1)" }).onfinish = () => {
+      ghost.remove();
+      $("try-count").animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 300 });
+    };
+  };
+
+  tryPos.querySelectorAll(".try-item").forEach((tile) => {
+    tile.addEventListener("click", () => {
+      if (!$("try-receipt").hidden) return;
+      const id = tile.dataset.id;
+      const item = cart.get(id) || { qty: 0, price: Number(tile.dataset.price), en: tile.dataset.nameEn, ar: tile.dataset.nameAr };
+      item.qty += 1;
+      cart.set(id, item);
+      fly(tile);
+      tile.classList.remove("is-added"); void tile.offsetWidth; tile.classList.add("is-added");
+      render(id);
+    });
+  });
+  $("try-lines").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-act]");
+    if (!button) return;
+    const id = button.closest(".try-line").dataset.id;
+    const item = cart.get(id);
+    item.qty += button.dataset.act === "inc" ? 1 : -1;
+    if (item.qty <= 0) cart.delete(id);
+    render(button.dataset.act === "inc" ? id : null);
+  });
+  $("try-vat").addEventListener("change", () => render());
+  tryPos.querySelectorAll("[data-pay]").forEach((button) => {
+    button.addEventListener("click", () => {
+      pay = button.dataset.pay;
+      tryPos.querySelectorAll("[data-pay]").forEach((other) => {
+        other.classList.toggle("is-on", other === button);
+        other.setAttribute("aria-pressed", String(other === button));
+      });
+    });
+  });
+
+  const renderReceipt = () => {
+    if (!lastSale) return;
+    const w = words[lang()];
+    $("try-receipt-no").textContent = `${w.receipt} #${String(lastSale.no).padStart(4, "0")}`;
+    $("try-receipt-date").textContent = lastSale.date.toLocaleString(lang() === "ar" ? "ar-BH-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+    $("try-receipt-pay").textContent = `${w.paid}: ${w[lastSale.pay]}`;
+    $("try-receipt-lines").innerHTML = "";
+    lastSale.items.forEach((item) => {
+      const row = document.createElement("div");
+      row.innerHTML = "<span></span><b></b>";
+      row.querySelector("span").textContent = `${item.qty} × ${item[lang()]}`;
+      row.querySelector("b").textContent = money(round3(item.price * item.qty));
+      $("try-receipt-lines").append(row);
+    });
+    const s = lastSale.sums;
+    $("try-receipt-sums").innerHTML = "";
+    [[w.subtotal, s.subtotal], ...(s.vat ? [[w.vat, s.vat]] : []), [w.total, s.total]].forEach(([label, value], index, all) => {
+      const row = document.createElement("div");
+      if (index === all.length - 1) row.className = "is-total";
+      row.innerHTML = "<span></span><b></b>";
+      row.querySelector("span").textContent = label;
+      row.querySelector("b").textContent = money(value);
+      $("try-receipt-sums").append(row);
+    });
+  };
+  $("try-complete").addEventListener("click", () => {
+    if (!cart.size) return;
+    lastSale = { no: receiptNo, date: new Date(), pay, items: [...cart.values()].map((item) => ({ ...item })), sums: totals() };
+    renderReceipt();
+    $("try-receipt").hidden = false;
+    tryPos.classList.add("is-paid");
+  });
+  $("try-new").addEventListener("click", () => {
+    cart.clear();
+    receiptNo += 1;
+    lastSale = null;
+    $("try-receipt").hidden = true;
+    tryPos.classList.remove("is-paid");
+    render();
+  });
+  new MutationObserver(() => { render(); renderReceipt(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  render();
 }

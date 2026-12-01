@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0d203b">
+    <title>Page not found | ShopPad</title>
+    <link rel="icon" href="/assets/shoppad-logo.png" type="image/png">
+    <style>
+      @font-face { font-family: "ShopPad Cairo"; src: url("/assets/Cairo.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+      :root { --blue: #155dfc; --navy: #0d203b; }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body { display: grid; place-items: center; padding: 32px 20px; background: radial-gradient(90% 70% at 50% 0%, #1c3f70 0%, #0d203b 55%, #0a1a31 100%); color: #fff; font-family: "ShopPad Cairo", "Segoe UI", Tahoma, Arial, sans-serif; overflow: hidden; }
+      body::before { content: ""; position: fixed; inset: 0; background-image: radial-gradient(circle at 1px 1px, rgba(143,186,255,.18) 1px, transparent 1.6px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(60% 60% at 50% 40%, #000, transparent); mask-image: radial-gradient(60% 60% at 50% 40%, #000, transparent); pointer-events: none; }
+      main { position: relative; width: min(560px, 100%); text-align: center; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-size: 22px; font-weight: 800; text-decoration: none; }
+      .brand img { width: 40px; height: 40px; padding: 4px; border-radius: 12px; background: #fff; }
+      .brand span span { color: #6ea0ff; }
+      .code { margin: 26px 0 6px; font-size: clamp(110px, 26vw, 180px); font-weight: 900; line-height: .9; letter-spacing: -.05em; color: transparent; background: linear-gradient(180deg, #9cc2ff, #155dfc); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 18px 40px rgba(21,93,252,.35)); }
+      .scan { position: relative; width: 180px; height: 56px; margin: 0 auto 26px; border-radius: 12px; background: repeating-linear-gradient(90deg, #fff 0 3px, transparent 3px 6px, #fff 6px 8px, transparent 8px 12px, #fff 12px 16px, transparent 16px 19px); opacity: .85; }
+      .scan::after { content: ""; position: absolute; left: -8px; right: -8px; top: 50%; height: 2px; background: #ff4d5e; box-shadow: 0 0 12px 2px rgba(255,77,94,.7); animation: laser 1.6s ease-in-out infinite alternate; }
+      @keyframes laser { from { top: 10%; } to { top: 88%; } }
+      h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 32px); letter-spacing: -.5px; }
+      p { margin: 0 auto 28px; max-width: 420px; color: #a9bdd8; font-size: 16px; line-height: 1.7; }
+      .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px; border-radius: 13px; font-size: 15px; font-weight: 700; text-decoration: none; transition: transform .2s ease, background .2s ease; }
+      .btn:hover { transform: translateY(-2px); }
+      .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 12px 28px rgba(21,93,252,.35); }
+      .btn-ghost { border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); color: #fff; }
+      [lang="ar"] .ar, [lang="en"] .en { display: revert; }
+      [lang="ar"] .en, [lang="en"] .ar { display: none; }
+      @media (prefers-reduced-motion: reduce) { .scan::after { animation: none; } }
+    </style>
+    <script>
+      (function () {
+        var lang = "en";
+        try { lang = localStorage.getItem("shoppad-language") || (navigator.language || "").slice(0, 2); } catch (e) {}
+        if (/[?&]lang=ar/.test(location.search)) lang = "ar";
+        if (lang === "ar") { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; document.title = "الصفحة غير موجودة | ShopPad"; }
+      })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/"><img src="/assets/shoppad-logo.png" alt="" width="40" height="40"><span dir="ltr">Shop<span>Pad</span></span></a>
+      <div class="code" aria-hidden="true">404</div>
+      <div class="scan" aria-hidden="true"></div>
+      <h1><span class="en">This item is not in our catalogue</span><span class="ar">هذا المنتج غير موجود في الكتالوج</span></h1>
+      <p><span class="en">We scanned everywhere, but this page does not exist. It may have moved, or the link may be mistyped.</span><span class="ar">بحثنا في كل مكان لكن هذه الصفحة غير موجودة. ربما نُقلت أو أن الرابط مكتوب بشكل خاطئ.</span></p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/"><span class="en">Back to home</span><span class="ar">العودة للرئيسية</span></a>
+        <a class="btn btn-ghost" href="/demo"><span class="en">Watch the demo</span><span class="ar">شاهد العرض</span></a>
+      </div>
+    </main>
+  </body>
+</html>
