@@ -1649,3 +1649,16 @@ html[dir="rtl"] .ap-cats { -webkit-mask: linear-gradient(270deg, #000 85%, trans
   97%, 100% { transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) { .app.is-active .ap-catalogue { animation: none; } }
+/* About: a real phone shape instead of a box */
+.hw-phone { width: 78px; padding: 4px; border-radius: 22px; }
+.hw-phone::before { content: ""; position: absolute; top: 34px; inset-inline-end: -2.5px; width: 2.5px; height: 26px; border-radius: 2px; background: #2a3a55; }
+.hw-phone::after { content: ""; position: absolute; top: 30px; inset-inline-start: -2.5px; width: 2.5px; height: 16px; border-radius: 2px; background: #2a3a55; box-shadow: 0 22px 0 #2a3a55; }
+.hw-phone-screen { position: relative; height: 158px; border-radius: 18px; gap: 5px; padding-top: 10px; }
+.hw-phone-screen::before { content: ""; position: absolute; top: 6px; left: 50%; width: 26px; height: 8px; border-radius: 6px; background: #0a1220; transform: translateX(-50%); }
+.hw-phone-screen::after { content: ""; position: absolute; bottom: 5px; left: 50%; width: 30px; height: 3px; border-radius: 3px; background: #c6d2e3; transform: translateX(-50%); }
+.hw-phone-screen img { width: 32px; height: 32px; }
+.hw-phone-screen b { font-size: 12px; }
+.hw-phone-screen small { font-size: 9.5px; }
+.hw-phone-pulse { border-radius: 27px; }
+#about .hw-band { padding-block: 14px; }
+.hw-after { gap: 10px; }
