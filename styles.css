@@ -1987,3 +1987,8 @@ html[dir="rtl"] .try-back > span:first-child { display: inline-block; transform:
 @media (prefers-reduced-motion: reduce) {
   .hero-pulse::after, .hero h1 .h1-accent, .hero-aurora span { animation: none; }
 }
+/* About phone: slimmer bezel */
+.hw-phone { padding: 2px; border-radius: 20px; background: linear-gradient(145deg, #2a3953, #0f1a2c 60%, #26344c); box-shadow: 0 0 0 1px #3d4f6c, 0 20px 40px rgba(15,35,70,.25); }
+.hw-phone-screen { border-radius: 18px; }
+.hw-phone::before { inset-inline-end: -2px; width: 2px; }
+.hw-phone::after { inset-inline-start: -2px; width: 2px; }
