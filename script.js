@@ -37,14 +37,14 @@ const videoShell = demoVideo.closest(".video-shell");
 function playDemoWithSound() {
   demoVideo.muted = false;
   if (demoVideo.volume === 0) demoVideo.volume = 1;
-  demoVideo.controls = true;
   const attempt = demoVideo.play();
   if (attempt) {
     attempt.catch((error) => {
       if (error.name === "AbortError") return;
       console.error("ShopPad demo could not be played:", error);
-      // Leave the browser's own controls visible so the visitor can still start it.
-      videoShell.classList.add("is-playing");
+      // Fall back to the browser's own controls so the visitor can still start it.
+      demoVideo.controls = true;
+      videoShell.classList.add("is-playing", "is-native");
     });
   }
 }
@@ -53,7 +53,6 @@ videoPlayButton.addEventListener("click", playDemoWithSound);
 demoVideo.addEventListener("play", () => videoShell.classList.add("is-playing"));
 demoVideo.addEventListener("ended", () => {
   videoShell.classList.remove("is-playing");
-  demoVideo.controls = false;
   demoVideo.currentTime = 0;
 });
 
@@ -1234,4 +1233,198 @@ if (heroVisual && window.matchMedia("(hover: hover) and (pointer: fine)").matche
   });
   new MutationObserver(() => button.setAttribute("aria-label", label())).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   update();
+})();
+
+// Demo video: a ShopPad-branded player with chapters instead of the browser's controls.
+(() => {
+  const video = document.getElementById("demo-video");
+  const shell = video?.closest(".video-shell");
+  if (!shell) return;
+  const lang = () => (document.documentElement.lang === "ar" ? "ar" : "en");
+  const CHAPTERS = [
+    [0, "Intro", "مقدمة"],
+    [5.6, "The problem", "المشكلة"],
+    [15, "The solution", "الحل"],
+    [23.3, "For the owner", "للمالك"],
+    [52.6, "At the counter", "عند الكاشير"],
+    [69, "Smart extras", "مزايا ذكية"],
+    [75.9, "Anywhere", "في كل مكان"],
+    [84.9, "Wrap-up", "الختام"],
+  ];
+  const T = {
+    en: { play: "Play", pause: "Pause", mute: "Mute", unmute: "Unmute", full: "Full screen", exit: "Exit full screen", speed: "Playback speed", seek: "Seek", chapters: "Chapters", back: "Back 5 seconds", fwd: "Forward 5 seconds" },
+    ar: { play: "تشغيل", pause: "إيقاف مؤقت", mute: "كتم الصوت", unmute: "تشغيل الصوت", full: "ملء الشاشة", exit: "الخروج من ملء الشاشة", speed: "سرعة التشغيل", seek: "التنقل", chapters: "الفصول", back: "رجوع 5 ثوانٍ", fwd: "تقديم 5 ثوانٍ" },
+  };
+  const icon = {
+    play: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="6" y="5" width="4.2" height="14" rx="1.3" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.3" fill="currentColor"/></svg>',
+    vol: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    full: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    exit: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+    back: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/><text x="12" y="15.5" font-size="7" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" font-family="sans-serif">5</text></svg>',
+    fwd: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4h-4"/><text x="12" y="15.5" font-size="7" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" font-family="sans-serif">5</text></svg>',
+  };
+  const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  const duration = () => (isFinite(video.duration) && video.duration > 0 ? video.duration : 89.26);
+  const chapterAt = (time) => { let index = 0; CHAPTERS.forEach(([start], i) => { if (time >= start - 0.05) index = i; }); return index; };
+
+  const bar = document.createElement("div");
+  bar.className = "vp-bar";
+  bar.innerHTML = `
+    <div class="vp-track" role="slider" tabindex="0" aria-valuemin="0">
+      <div class="vp-segments">${CHAPTERS.map(() => '<span class="vp-seg"><i class="vp-buf"></i><i class="vp-fill"></i></span>').join("")}</div>
+      <span class="vp-knob"></span>
+      <span class="vp-tip"><b></b><small></small></span>
+    </div>
+    <div class="vp-row">
+      <button type="button" class="vp-btn vp-play"></button>
+      <button type="button" class="vp-btn vp-back">${icon.back}</button>
+      <button type="button" class="vp-btn vp-fwd">${icon.fwd}</button>
+      <div class="vp-vol"><button type="button" class="vp-btn vp-mute"></button><input type="range" min="0" max="1" step="0.05" value="1" class="vp-volume"></div>
+      <span class="vp-time"><b>0:00</b> / <span>${fmt(duration())}</span></span>
+      <span class="vp-chapter"></span>
+      <button type="button" class="vp-btn vp-speed">1×</button>
+      <button type="button" class="vp-btn vp-full"></button>
+    </div>`;
+  shell.append(bar);
+  const flash = document.createElement("span");
+  flash.className = "vp-flash";
+  flash.setAttribute("aria-hidden", "true");
+  shell.append(flash);
+
+  const list = document.createElement("div");
+  list.className = "vp-chapters";
+  list.innerHTML = CHAPTERS.map(([start], i) => `<button type="button" data-i="${i}"><small>${fmt(start)}</small><span></span></button>`).join("");
+  shell.closest(".tour-dialog-inner")?.querySelector(".video-meta")?.after(list);
+
+  const $ = (sel) => bar.querySelector(sel);
+  const track = $(".vp-track"), tip = $(".vp-tip"), knob = $(".vp-knob");
+  const segs = [...bar.querySelectorAll(".vp-seg")];
+  // Segment widths follow chapter lengths.
+  const layout = () => {
+    const d = duration();
+    segs.forEach((seg, i) => { const end = CHAPTERS[i + 1]?.[0] ?? d; seg.style.flexGrow = String(Math.max(0.5, end - CHAPTERS[i][0])); });
+  };
+  const paint = () => {
+    const t = video.currentTime, d = duration();
+    segs.forEach((seg, i) => {
+      const start = CHAPTERS[i][0], end = CHAPTERS[i + 1]?.[0] ?? d;
+      const part = (v) => Math.min(1, Math.max(0, (v - start) / (end - start)));
+      seg.querySelector(".vp-fill").style.transform = `scaleX(${part(t)})`;
+      let buffered = 0;
+      for (let k = 0; k < video.buffered.length; k++) if (video.buffered.start(k) <= t + 0.5) buffered = Math.max(buffered, video.buffered.end(k));
+      seg.querySelector(".vp-buf").style.transform = `scaleX(${part(buffered)})`;
+    });
+    knob.style.left = `${(t / d) * 100}%`;
+    $(".vp-time b").textContent = fmt(t);
+    $(".vp-time span").textContent = fmt(d);
+    track.setAttribute("aria-valuemax", String(Math.round(d)));
+    track.setAttribute("aria-valuenow", String(Math.round(t)));
+    track.setAttribute("aria-valuetext", `${fmt(t)} / ${fmt(d)}`);
+    const c = chapterAt(t);
+    const name = CHAPTERS[c][lang() === "ar" ? 2 : 1];
+    if ($(".vp-chapter").textContent !== name) $(".vp-chapter").textContent = name;
+    list.querySelectorAll("button").forEach((b, i) => { b.classList.toggle("is-on", i === c); b.classList.toggle("is-done", i < c); });
+  };
+  const labels = () => {
+    const w = T[lang()];
+    const playing = !video.paused && !video.ended;
+    const fs = document.fullscreenElement === shell || document.webkitFullscreenElement === shell;
+    $(".vp-play").innerHTML = playing ? icon.pause : icon.play;
+    $(".vp-play").setAttribute("aria-label", playing ? w.pause : w.play);
+    $(".vp-mute").innerHTML = video.muted || video.volume === 0 ? icon.mute : icon.vol;
+    $(".vp-mute").setAttribute("aria-label", video.muted ? w.unmute : w.mute);
+    $(".vp-full").innerHTML = fs ? icon.exit : icon.full;
+    $(".vp-full").setAttribute("aria-label", fs ? w.exit : w.full);
+    $(".vp-speed").setAttribute("aria-label", w.speed);
+    $(".vp-back").setAttribute("aria-label", w.back);
+    $(".vp-fwd").setAttribute("aria-label", w.fwd);
+    $(".vp-volume").setAttribute("aria-label", w.mute);
+    track.setAttribute("aria-label", w.seek);
+    list.setAttribute("aria-label", w.chapters);
+    list.querySelectorAll("button").forEach((b, i) => { b.querySelector("span").textContent = CHAPTERS[i][lang() === "ar" ? 2 : 1]; });
+    shell.classList.toggle("is-paused", !playing);
+  };
+
+  const toggle = () => { if (video.paused || video.ended) video.play().catch(() => {}); else video.pause(); };
+  const showFlash = () => {
+    flash.innerHTML = video.paused ? icon.pause : icon.play;
+    flash.classList.remove("is-on"); void flash.offsetWidth; flash.classList.add("is-on");
+  };
+  const seekTo = (time) => { video.currentTime = Math.min(duration() - 0.1, Math.max(0, time)); paint(); };
+
+  $(".vp-play").addEventListener("click", toggle);
+  video.addEventListener("click", () => { if (!shell.classList.contains("is-playing")) return; toggle(); showFlash(); });
+  $(".vp-back").addEventListener("click", () => seekTo(video.currentTime - 5));
+  $(".vp-fwd").addEventListener("click", () => seekTo(video.currentTime + 5));
+  $(".vp-mute").addEventListener("click", () => { video.muted = !video.muted; if (!video.muted && video.volume === 0) video.volume = 1; });
+  $(".vp-volume").addEventListener("input", (e) => { video.volume = Number(e.target.value); video.muted = video.volume === 0; });
+  const speeds = [1, 1.25, 1.5, 0.75];
+  $(".vp-speed").addEventListener("click", () => {
+    const next = speeds[(speeds.indexOf(video.playbackRate) + 1) % speeds.length] || 1;
+    video.playbackRate = next;
+    $(".vp-speed").textContent = `${next}×`;
+  });
+  $(".vp-full").addEventListener("click", () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else if (shell.requestFullscreen) shell.requestFullscreen().catch(() => {});
+    else if (shell.webkitRequestFullscreen) shell.webkitRequestFullscreen();
+    else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+  });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach((n) => document.addEventListener(n, labels));
+
+  // Scrubbing on the chapter track, with a tooltip naming the chapter under the pointer.
+  const timeAt = (x) => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / r.width)) * duration(); };
+  const showTip = (x) => {
+    const r = track.getBoundingClientRect(), t = timeAt(x);
+    tip.querySelector("b").textContent = CHAPTERS[chapterAt(t)][lang() === "ar" ? 2 : 1];
+    tip.querySelector("small").textContent = fmt(t);
+    tip.style.left = `${Math.min(r.width - 60, Math.max(60, x - r.left))}px`;
+    segs.forEach((seg, i) => seg.classList.toggle("is-hover", i === chapterAt(t)));
+    track.classList.add("has-tip");
+  };
+  let dragging = false;
+  track.addEventListener("pointerdown", (e) => { dragging = true; track.setPointerCapture(e.pointerId); seekTo(timeAt(e.clientX)); shell.classList.add("is-scrubbing"); });
+  track.addEventListener("pointermove", (e) => { showTip(e.clientX); if (dragging) seekTo(timeAt(e.clientX)); });
+  track.addEventListener("pointerup", () => { dragging = false; shell.classList.remove("is-scrubbing"); });
+  track.addEventListener("pointerleave", () => { track.classList.remove("has-tip"); segs.forEach((seg) => seg.classList.remove("is-hover")); });
+  track.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { seekTo(video.currentTime + 5); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { seekTo(video.currentTime - 5); e.preventDefault(); }
+  });
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-i]");
+    if (!b) return;
+    seekTo(CHAPTERS[Number(b.dataset.i)][0] + 0.05);
+    if (video.paused) document.getElementById("video-play")?.click();
+  });
+
+  // Controls fade out while the video plays and the pointer rests.
+  let idle = 0;
+  const wake = () => { shell.classList.remove("is-idle"); clearTimeout(idle); idle = setTimeout(() => { if (!video.paused && !dragging) shell.classList.add("is-idle"); }, 2600); };
+  shell.addEventListener("pointermove", wake);
+  shell.addEventListener("pointerdown", wake);
+
+  // Keyboard shortcuts while the demo dialog is open.
+  document.addEventListener("keydown", (e) => {
+    if (!shell.closest("dialog")?.open || !shell.classList.contains("is-playing")) return;
+    if (/input|textarea/i.test(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k === " " || k === "k") { if (e.target.closest?.("button") && k === " ") return; toggle(); showFlash(); e.preventDefault(); }
+    else if (k === "arrowright" && e.target !== track) { seekTo(video.currentTime + 5); wake(); }
+    else if (k === "arrowleft" && e.target !== track) { seekTo(video.currentTime - 5); wake(); }
+    else if (k === "m") $(".vp-mute").click();
+    else if (k === "f") $(".vp-full").click();
+  });
+
+  let frame = 0;
+  const loop = () => { paint(); if (!video.paused && !video.ended) frame = requestAnimationFrame(loop); };
+  video.addEventListener("play", () => { cancelAnimationFrame(frame); loop(); labels(); wake(); });
+  video.addEventListener("pause", () => { labels(); paint(); shell.classList.remove("is-idle"); });
+  video.addEventListener("ended", () => { labels(); paint(); });
+  ["volumechange", "ratechange"].forEach((n) => video.addEventListener(n, () => { labels(); $(".vp-volume").value = video.muted ? 0 : video.volume; }));
+  ["loadedmetadata", "durationchange", "progress", "seeked", "timeupdate"].forEach((n) => video.addEventListener(n, () => { if (n !== "progress" && n !== "timeupdate") layout(); if (video.paused) paint(); }));
+  new MutationObserver(() => { labels(); paint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  layout(); labels(); paint();
 })();
