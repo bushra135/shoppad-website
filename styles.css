@@ -1857,3 +1857,44 @@ body:not([data-start]) .site-header:not(.is-scrolled) .menu-toggle span { backgr
   body:not([data-start]) .site-header:not(.is-scrolled) .nav-links a { color: #c9d7ea; }
   body:not([data-start]) .site-header:not(.is-scrolled) .nav-links a:hover, body:not([data-start]) .site-header:not(.is-scrolled) .nav-links a.is-active { color: #fff; }
 }
+
+/* ---------- Try it: the cart is a phone that scans each product ---------- */
+@media (min-width: 981px) { .try { grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr); } }
+.try-cart { justify-self: center; width: min(370px, 100%); padding: 10px 18px 18px; border: 10px solid #0d1b30; border-radius: 44px; background: #fff; box-shadow: 0 0 0 1.5px #2a3f5f, 0 30px 60px -28px rgba(13,32,59,.55), 0 10px 24px -14px rgba(13,32,59,.3); }
+.try-cart::before { content: ""; position: absolute; z-index: 5; top: 9px; left: 50%; width: 92px; height: 26px; border-radius: 20px; background: #0d1b30; transform: translateX(-50%); }
+.try-status { display: flex; align-items: center; justify-content: space-between; height: 26px; margin: 0 6px 8px; direction: ltr; }
+.try-status b { color: var(--navy); font-size: 13px; font-weight: 800; }
+.try-status span { width: 22px; height: 11px; border: 1.5px solid var(--navy); border-radius: 3px; box-shadow: inset 12px 0 0 var(--navy); opacity: .85; }
+.try-cart-head { margin-bottom: 10px; }
+.try-scan { position: relative; height: 128px; margin-bottom: 12px; border-radius: 18px; overflow: hidden; background: radial-gradient(120% 120% at 50% 0%, #1c3f70, #0c1f3a); display: grid; place-items: center; direction: ltr; }
+.try-scan > i { position: absolute; width: 22px; height: 22px; border: 3px solid #6ea0ff; transition: border-color .2s ease; }
+.try-scan > i:nth-child(1) { top: 14px; left: 18px; border-width: 3px 0 0 3px; border-top-left-radius: 8px; }
+.try-scan > i:nth-child(2) { top: 14px; right: 18px; border-width: 3px 3px 0 0; border-top-right-radius: 8px; }
+.try-scan > i:nth-child(3) { bottom: 14px; left: 18px; border-width: 0 0 3px 3px; border-bottom-left-radius: 8px; }
+.try-scan > i:nth-child(4) { bottom: 14px; right: 18px; border-width: 0 3px 3px 0; border-bottom-right-radius: 8px; }
+.try-scan-bars { position: absolute; width: 96px; height: 40px; top: 32px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 2px, transparent 2px 4px, rgba(255,255,255,.55) 4px 5px, transparent 5px 8px, rgba(255,255,255,.55) 8px 11px, transparent 11px 13px); opacity: .35; transition: opacity .2s ease; }
+.try-scan-laser { position: absolute; left: 22px; right: 22px; top: 50%; height: 2px; border-radius: 2px; background: #ff4d5e; box-shadow: 0 0 10px 2px rgba(255,77,94,.65); animation: try-laser 2.2s ease-in-out infinite alternate; }
+.try-scan-idle { position: absolute; bottom: 12px; left: 0; right: 0; color: #a9bdd8; font-size: 11.5px; font-weight: 600; text-align: center; transition: opacity .2s ease; }
+.try-scan-tag { position: absolute; left: 50%; bottom: 10px; max-width: calc(100% - 28px); padding: 5px 11px; border-radius: 999px; background: #10b981; color: #fff; font-size: 11.5px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translate(-50%, 8px); transition: opacity .25s ease, transform .25s ease; }
+.try-scan.is-busy .try-scan-idle, .try-scan.is-busy .try-scan-bars, .try-scan.is-ok .try-scan-idle, .try-scan.is-ok .try-scan-bars { opacity: 0; }
+.try-scan.is-busy .try-scan-laser { animation: try-laser .26s ease-in-out 3 alternate; }
+.try-scan.is-ok > i { border-color: #34d399; }
+.try-scan.is-ok::after { content: ""; position: absolute; inset: 0; background: rgba(52,211,153,.22); animation: try-flash .5s ease forwards; pointer-events: none; }
+.try-scan.is-ok .try-scan-laser { opacity: 0; }
+.try-scan.is-ok .try-scan-tag { opacity: 1; transform: translate(-50%, 0); }
+.try-ghost.is-scanning { filter: drop-shadow(0 10px 16px rgba(0,0,0,.45)); }
+.try-lines { min-height: 120px; max-height: 190px; }
+@keyframes try-laser { from { top: 22%; } to { top: 74%; } }
+@keyframes try-flash { from { opacity: 1; } to { opacity: 0; } }
+@media (max-width: 980px) { .try-cart { min-height: 0; } }
+@media (prefers-reduced-motion: reduce) { .try-scan-laser, .try-scan.is-busy .try-scan-laser { animation: none; } }
+.try-cart .try-lines { flex: 1 1 0; min-height: 0; max-height: none; }
+.try-scan { height: 112px; }
+.try-ghost.is-scanning { padding: 6px; border-radius: 14px; background: #fff; box-shadow: 0 14px 26px -8px rgba(0,0,0,.5); filter: none; }
+.try-line img { border-radius: 8px; }
+@media (max-width: 980px) { .try-cart .try-lines { flex: none; min-height: 140px; max-height: 230px; } }
+.try-cart .try-lines { min-height: 150px; }
+.try-cart .try-empty { padding: 14px 10px; }
+.try-shelf { display: flex; flex-direction: column; }
+.try-shelf .try-grid { flex: 1; grid-auto-rows: 1fr; }
+.try-cart .try-receipt { padding-top: 46px; }

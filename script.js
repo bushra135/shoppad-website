@@ -905,23 +905,48 @@ if (tryPos) {
     if (bumpId) lines.querySelector(`[data-id="${bumpId}"]`)?.scrollIntoView({ block: "nearest" });
   };
 
-  const fly = (tile) => {
-    if (reduce) return;
-    const from = tile.querySelector("img").getBoundingClientRect();
-    const to = $("try-count").getBoundingClientRect();
-    const ghost = tile.querySelector("img").cloneNode();
-    ghost.className = "try-ghost";
+  // Scan: the product flies in front of the phone camera, the laser reads it,
+  // the frame turns green and only then the item joins the sale.
+  let scanTimer = 0;
+  const scan = (tile, item, done) => {
+    const scanner = $("try-scan");
+    const box = scanner.getBoundingClientRect();
+    const visible = box.top > 0 && box.bottom < window.innerHeight;
+    const finish = () => {
+      $("try-scan-tag").textContent = `✓ ${item[lang()]} · ${money(item.price)}`;
+      scanner.classList.remove("is-busy", "is-ok"); void scanner.offsetWidth;
+      scanner.classList.add("is-ok");
+      clearTimeout(scanTimer);
+      scanTimer = setTimeout(() => scanner.classList.remove("is-ok"), 1600);
+      done();
+    };
+    if (reduce) { finish(); return; }
+    scanner.classList.remove("is-ok"); scanner.classList.add("is-busy");
+    if (!visible) { setTimeout(finish, 450); return; }
+    const image = tile.querySelector("img");
+    const from = image.getBoundingClientRect();
+    const size = 70;
+    const ghost = image.cloneNode();
+    ghost.className = "try-ghost is-scanning";
     Object.assign(ghost.style, { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px" });
     document.body.append(ghost);
-    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const scale = size / from.width;
+    const dx = box.left + box.width / 2 - (from.left + from.width / 2);
+    const dy = box.top + box.height / 2 - 8 - (from.top + from.height / 2);
     ghost.animate([
-      { transform: "translate(0, 0) scale(1)", opacity: 1 },
-      { transform: `translate(${dx * .55}px, ${dy * .55 - 60}px) scale(.7)`, opacity: 1, offset: .55 },
-      { transform: `translate(${dx}px, ${dy}px) scale(.2)`, opacity: .2 },
-    ], { duration: 650, easing: "cubic-bezier(.45,0,.3,1)" }).onfinish = () => {
-      ghost.remove();
-      $("try-count").animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 300 });
+      { transform: "translate(0, 0) scale(1) rotate(0deg)" },
+      { transform: `translate(${dx * .5}px, ${dy * .5 - 70}px) scale(${(1 + scale) / 2}) rotate(-8deg)`, offset: .5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(0deg)` },
+    ], { duration: 520, easing: "cubic-bezier(.45,0,.3,1)", fill: "forwards" }).onfinish = () => {
+      setTimeout(() => {
+        finish();
+        const lines = $("try-lines").getBoundingClientRect();
+        const ty = lines.top + 20 - (from.top + from.height / 2);
+        ghost.animate([
+          { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 1 },
+          { transform: `translate(${dx}px, ${ty}px) scale(${scale * .4})`, opacity: 0 },
+        ], { duration: 380, easing: "ease-in", fill: "forwards" }).onfinish = () => ghost.remove();
+      }, 480);
     };
   };
 
@@ -929,12 +954,16 @@ if (tryPos) {
     tile.addEventListener("click", () => {
       if (!$("try-receipt").hidden) return;
       const id = tile.dataset.id;
-      const item = cart.get(id) || { qty: 0, price: Number(tile.dataset.price), en: tile.dataset.nameEn, ar: tile.dataset.nameAr };
-      item.qty += 1;
-      cart.set(id, item);
-      fly(tile);
+      const info = { price: Number(tile.dataset.price), en: tile.dataset.nameEn, ar: tile.dataset.nameAr };
       tile.classList.remove("is-added"); void tile.offsetWidth; tile.classList.add("is-added");
-      render(id);
+      scan(tile, info, () => {
+        if (!$("try-receipt").hidden) return;
+        const item = cart.get(id) || { qty: 0, ...info };
+        item.qty += 1;
+        cart.set(id, item);
+        render(id);
+        $("try-count").animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 300 });
+      });
     });
   });
   $("try-lines").addEventListener("click", (event) => {
