@@ -753,3 +753,60 @@ if (hwBand && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     }).observe(hwBand);
   }
 }
+// Mouse effects: a ring that follows the pointer and grows over anything clickable,
+// a small wave on every click, and a ripple inside the button that was pressed.
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const ring = document.createElement("div");
+  ring.className = "cursor-ring";
+  ring.setAttribute("aria-hidden", "true");
+  document.body.append(ring);
+  let x = -100, y = -100, rx = -100, ry = -100, scale = 1, shown = false;
+  const HOVER = "a, button, summary, label, select, [role='button'], .tour-card, .feature-card, .solution-card, .team-card, .mvo-card, .story-step";
+  const TEXT = "input, textarea";
+  const DARK = ".section-demo, .site-footer";
+  document.addEventListener("pointermove", (event) => {
+    x = event.clientX; y = event.clientY;
+    if (!shown) { rx = x; ry = y; shown = true; ring.classList.add("is-on"); }
+    const target = event.target instanceof Element ? event.target : null;
+    ring.classList.toggle("is-text", Boolean(target?.closest(TEXT)));
+    ring.classList.toggle("is-hover", Boolean(target?.closest(HOVER)) && !target?.closest(TEXT));
+    ring.classList.toggle("is-dark", Boolean(target?.closest(DARK)) && !target?.closest(".footer-cta .button-primary"));
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => { shown = false; ring.classList.remove("is-on"); });
+  document.addEventListener("pointerdown", () => { scale = .78; });
+  document.addEventListener("pointerup", () => { scale = 1; });
+  const follow = () => {
+    rx += (x - rx) * .2; ry += (y - ry) * .2;
+    ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) scale(${scale})`;
+    requestAnimationFrame(follow);
+  };
+  requestAnimationFrame(follow);
+
+  document.addEventListener("click", (event) => {
+    const burst = document.createElement("span");
+    burst.className = "cursor-burst";
+    if (event.target instanceof Element && event.target.closest(DARK)) burst.classList.add("is-dark");
+    burst.style.left = event.clientX + "px";
+    burst.style.top = event.clientY + "px";
+    document.body.append(burst);
+    burst.addEventListener("animationend", () => burst.remove());
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    const button = event.target instanceof Element && event.target.closest(".button, .nav-cta, .tour-card, .story-step, .language-toggle");
+    if (!button) return;
+    const box = button.getBoundingClientRect();
+    const size = Math.max(box.width, box.height) * 2.2;
+    const wave = document.createElement("span");
+    wave.className = "btn-ripple";
+    if (button.matches(".button-white, .language-toggle, .footer-cta .button-primary")) wave.classList.add("is-blue");
+    wave.style.width = wave.style.height = size + "px";
+    wave.style.left = event.clientX - box.left - size / 2 + "px";
+    wave.style.top = event.clientY - box.top - size / 2 + "px";
+    if (getComputedStyle(button).position === "static") button.style.position = "relative";
+    button.style.overflow = "hidden";
+    button.append(wave);
+    wave.addEventListener("animationend", () => wave.remove());
+  });
+}

@@ -1662,3 +1662,18 @@ html[dir="rtl"] .ap-cats { -webkit-mask: linear-gradient(270deg, #000 85%, trans
 .hw-phone-pulse { border-radius: 27px; }
 #about .hw-band { padding-block: 14px; }
 .hw-after { gap: 10px; }
+/* Mouse effects */
+.cursor-ring { position: fixed; top: 0; left: 0; z-index: 10000; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid rgba(21,93,252,.5); border-radius: 50%; pointer-events: none; opacity: 0; transition: width .28s cubic-bezier(.2,.7,.2,1), height .28s cubic-bezier(.2,.7,.2,1), margin .28s cubic-bezier(.2,.7,.2,1), background-color .28s ease, border-color .28s ease, opacity .3s ease, border-radius .28s ease; will-change: transform; }
+.cursor-ring.is-on { opacity: 1; }
+.cursor-ring.is-hover { width: 58px; height: 58px; margin: -29px 0 0 -29px; border-color: rgba(21,93,252,.28); background: rgba(21,93,252,.08); }
+.cursor-ring.is-text { width: 4px; height: 30px; margin: -15px 0 0 -2px; border-radius: 3px; border-color: transparent; background: rgba(21,93,252,.35); }
+.cursor-ring.is-dark { border-color: rgba(156,194,255,.7); }
+.cursor-ring.is-dark.is-hover { border-color: rgba(156,194,255,.35); background: rgba(156,194,255,.12); }
+.cursor-burst { position: fixed; z-index: 10000; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid rgba(21,93,252,.75); border-radius: 50%; pointer-events: none; animation: cursor-burst .6s cubic-bezier(.2,.7,.2,1) forwards; }
+.cursor-burst.is-dark { border-color: rgba(156,194,255,.85); }
+.btn-ripple { position: absolute; z-index: 0; border-radius: 50%; background: rgba(255,255,255,.38); transform: scale(0); pointer-events: none; animation: btn-ripple .65s ease-out forwards; }
+.btn-ripple.is-blue { background: rgba(21,93,252,.16); }
+@keyframes cursor-burst { from { transform: scale(1); opacity: 1; } to { transform: scale(5.5); opacity: 0; } }
+@keyframes btn-ripple { to { transform: scale(1); opacity: 0; } }
+@media (hover: none), (pointer: coarse) { .cursor-ring { display: none; } }
+.button > :not(.btn-ripple), .nav-cta > :not(.btn-ripple) { position: relative; z-index: 1; }
