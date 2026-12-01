@@ -1,8 +1,8 @@
 """Build the separate pages (about, solutions, features, demo, contact) from index.html.
 
-index.html is the only page you edit. It keeps every section, so it works as the full
-home page. Run this script after changing index.html and every other page is rebuilt
-with the same header, footer and sections:
+index.html is the only page you edit. Every page gets the whole site and its own URL,
+title and canonical link, and opens at its own section, so visitors can keep scrolling
+into the other pages. Run this script after changing index.html:
 
     python tools/make_pages.py
 """
@@ -62,17 +62,22 @@ def main():
     index = io.open(SITE / "index.html", encoding="utf-8").read()
     head = index[: index.index("<main id=\"main\">")]
     footer = index[index.index("    <footer"):]
+    # Every page carries the whole site and opens at its own section, so visitors can keep
+    # scrolling up or down into the other pages. script.js keeps the URL and menu in step.
+    main = index[index.index("<main id=\"main\">") + len("<main id=\"main\">\n"): index.index("    </main>")]
     for page, (ids, title) in PAGES.items():
-        body = "".join(section(index, sid) + "\n" for sid in ids)
+        for sid in ids:
+            section(index, sid)  # fail loudly if a section was renamed
+        body = main
         page_head = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head, count=1)
-        page_head = page_head.replace("<body>", f'<body class="subpage page-{page}">', 1)
+        page_head = page_head.replace("<body>", f'<body class="page-{page}" data-start="{ids[0]}">', 1)
         page_head = page_head.replace('href="https://shoppad.store/"', f'href="https://shoppad.store/{page}"')
         page_head = page_head.replace('content="https://shoppad.store/"', f'content="https://shoppad.store/{page}"')
         page_head = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + title, page_head, count=1)
-        html = (link_pages(page_head, page) + '<main id="main">\n' + link_pages(body, page)
+        html = (link_pages(page_head, page) + '<main id="main">\n' + body
                 + "    </main>\n\n" + link_pages(footer, page))
         io.open(SITE / f"{page}.html", "w", encoding="utf-8", newline="\n").write(html)
-        print(f"{page}.html: " + ", ".join("#" + i for i in ids))
+        print(f"{page}.html: opens at #{ids[0]}")
 
 
 if __name__ == "__main__":

@@ -631,3 +631,95 @@ if (demoDialog && tourWatch && typeof demoDialog.showModal === "function") {
   demoDialog.classList.add("is-inline");
   tourWatch.hidden = true;
 }
+// Every page holds the whole site. Menu links glide to their section instead of
+// reloading, and while scrolling the address bar and menu follow the section in view.
+(() => {
+  const PAGE_OF = { home: "index", about: "about", team: "about", solutions: "solutions", features: "features",
+    screens: "features", "why-shoppad": "features", demo: "demo", contact: "contact" };
+  const FIRST = { index: "home", about: "about", solutions: "solutions", features: "features", demo: "demo", contact: "contact" };
+  // Same titles as PAGES in tools/make_pages.py.
+  const TITLES = { index: "ShopPad | Mobile point of sale for small shops in Bahrain",
+    about: "About ShopPad | Team, mission and vision", solutions: "ShopPad solutions | Point of sale for small retailers",
+    features: "ShopPad features | Real tools for small shops", demo: "ShopPad demo | Watch the video and try the app",
+    contact: "Contact ShopPad" };
+  const setPage = (page, push) => {
+    shownPage = page;
+    history[push ? "pushState" : "replaceState"]({ page }, "", pageUrl(page));
+    document.title = TITLES[page];
+  };
+  const sections = Object.keys(PAGE_OF).map((id) => document.getElementById(id)).filter(Boolean);
+  if (sections.length < Object.keys(PAGE_OF).length) return; // not the full site
+  const prettyUrls = location.protocol !== "file:" && !/\.html$/.test(location.pathname);
+  const pageUrl = (page) => (prettyUrls ? (page === "index" ? "/" : "/" + page) : page + ".html") + location.search;
+  const pageOfLink = (href) => {
+    const match = /^(?:\.?\/)?([\w-]*?)(?:\.html)?(?:#([\w-]+))?$/.exec(href || "");
+    if (!match) return null;
+    if (match[2]) return PAGE_OF[match[2]] ? { page: PAGE_OF[match[2]], id: match[2] } : null;
+    const page = match[1] || "index";
+    return FIRST[page] ? { page, id: FIRST[page] } : null;
+  };
+  let shownPage = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "") || "index";
+  if (!FIRST[shownPage]) shownPage = "index";
+
+  // Open at this page's own section.
+  const start = document.body.dataset.start;
+  if (start && !location.hash && window.scrollY < 5) {
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    document.getElementById(start)?.scrollIntoView({ block: "start" });
+    requestAnimationFrame(() => { root.style.scrollBehavior = previous; });
+  }
+
+  const menuLinks = [...document.querySelectorAll(".nav-links a")];
+  const markMenu = (id) => {
+    const page = PAGE_OF[id];
+    const exact = menuLinks.find((link) => !link.hidden && pageOfLink(link.getAttribute("href"))?.id === id && link.getAttribute("href").includes("#"));
+    menuLinks.forEach((link) => {
+      const target = pageOfLink(link.getAttribute("href"));
+      const on = exact ? link === exact : Boolean(target && target.page === page && !link.getAttribute("href").includes("#"));
+      link.classList.toggle("is-active", on);
+      if (on) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+    });
+  };
+
+  let gliding = false;
+  let glideTimer = 0;
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a[href]");
+    if (!link || link.target === "_blank") return;
+    const target = pageOfLink(link.getAttribute("href"));
+    const section = target && document.getElementById(target.id);
+    if (!section) return;
+    event.preventDefault();
+    gliding = true;
+    clearTimeout(glideTimer);
+    glideTimer = setTimeout(() => { gliding = false; }, 1600);
+    window.addEventListener("scrollend", () => { clearTimeout(glideTimer); gliding = false; }, { once: true });
+    section.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    markMenu(target.id);
+    if (target.page !== shownPage) setPage(target.page, true);
+  });
+
+  window.addEventListener("popstate", () => {
+    const page = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "") || "index";
+    if (!FIRST[page]) return;
+    shownPage = page;
+    document.title = TITLES[page];
+    document.getElementById(location.hash.slice(1) || FIRST[page])?.scrollIntoView({ block: "start" });
+  });
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting || gliding) return;
+        const id = entry.target.id;
+        markMenu(id);
+        const page = PAGE_OF[id];
+        if (page !== shownPage) setPage(page, false);
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    sections.forEach((section) => observer.observe(section));
+  }
+})();
