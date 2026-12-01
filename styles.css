@@ -1734,3 +1734,16 @@ main > .section:not(.section-demo) .section-intro h2, main > .section:not(.secti
 .contact-form { padding: 32px; }
 @media (prefers-reduced-motion: reduce) { .section .eyebrow::before { animation: none; } }
 @media (min-width: 981px) { main > section.section-team { min-height: 0; padding-block: 96px; } }
+/* Mouse, refined: quieter colours, no glow ring, softer light */
+.cursor-dot { width: 6px; height: 6px; background: var(--blue); box-shadow: none; }
+.cursor-ring { border: 1px solid rgba(15,35,70,.32); transition: opacity .3s ease, background-color .3s ease, border-color .3s ease; }
+.cursor-ring.is-snap { border-color: rgba(21,93,252,.45); background: rgba(21,93,252,.05); box-shadow: none; }
+.cursor-ring.is-grow { border-color: rgba(21,93,252,.2); background: rgba(21,93,252,.045); }
+.cursor-ring.is-dark { border-color: rgba(200,220,255,.5); }
+.cursor-ring.is-dark.is-snap, .cursor-ring.is-dark.is-grow { border-color: rgba(200,220,255,.4); background: rgba(200,220,255,.08); }
+.cursor-dot.is-dark { background: #cfe0ff; box-shadow: none; }
+.cursor-glow { width: 560px; height: 560px; background: radial-gradient(circle, rgba(79,140,255,.10) 0%, rgba(79,140,255,.035) 40%, rgba(79,140,255,0) 66%); }
+.cursor-glow.is-dark { background: radial-gradient(circle, rgba(79,140,255,.14) 0%, rgba(79,140,255,.05) 40%, rgba(79,140,255,0) 66%); }
+.btn-ripple { background: rgba(255,255,255,.26); animation-duration: .7s; }
+.btn-ripple.is-blue { background: rgba(21,93,252,.1); }
+.is-magnetic { transition: translate .45s cubic-bezier(.2,.8,.2,1); }

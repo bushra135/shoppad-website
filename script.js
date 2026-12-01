@@ -755,7 +755,7 @@ if (hwBand && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 }
 // Mouse effects. A dot sits on the pointer and a ring trails it. Over a button or link
 // the ring wraps it like a frame and the button leans toward the pointer. A soft light
-// follows the mouse, and every click sends out a wave and a few sparks.
+// follows the mouse, and a pressed button gets a soft ripple.
 if (window.matchMedia("(hover: hover) and (pointer: fine)").matches
     && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const make = (name) => {
@@ -800,59 +800,42 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches
     visible = false; release(); snap = null;
     document.documentElement.classList.remove("has-cursor");
   });
-  document.addEventListener("pointerdown", () => { press = .86; });
+  document.addEventListener("pointerdown", () => { press = .9; });
   document.addEventListener("pointerup", () => { press = 1; });
   window.addEventListener("scroll", () => { if (snap && !snap.matches(":hover")) { release(); snap = null; } }, { passive: true });
 
+  let vx = 0, vy = 0, lastX = -200, lastY = -200;
   const frame = () => {
-    let cx = mx, cy = my, tw = 30, th = 30, tr = 15;
+    let cx = mx, cy = my, tw = 28, th = 28, tr = 14;
     if (snap && snap.isConnected) {
       const box = snap.getBoundingClientRect();
       const bx = box.left + box.width / 2, by = box.top + box.height / 2;
-      cx = bx + (mx - bx) * .12; cy = by + (my - by) * .12;
-      tw = box.width + 14; th = box.height + 12;
+      cx = bx + (mx - bx) * .08; cy = by + (my - by) * .08;
+      tw = box.width + 12; th = box.height + 10;
       if (!radiusOf.has(snap)) radiusOf.set(snap, parseFloat(getComputedStyle(snap).borderTopLeftRadius) || 8);
-      tr = Math.min(radiusOf.get(snap) + 6, th / 2);
-      if (magnet) magnet.style.translate = `${((mx - bx) * .16).toFixed(1)}px ${((my - by) * .22).toFixed(1)}px`;
-    } else if (text) { tw = 3; th = 28; tr = 2; }
-    else if (grow) { tw = th = 62; tr = 31; }
-    rx += (cx - rx) * .2; ry += (cy - ry) * .2;
-    rw += (tw - rw) * .2; rh += (th - rh) * .2; rr += (tr - rr) * .2;
-    gx += (mx - gx) * .07; gy += (my - gy) * .07;
+      tr = Math.min(radiusOf.get(snap) + 5, th / 2);
+      if (magnet) magnet.style.translate = `${((mx - bx) * .1).toFixed(1)}px ${((my - by) * .14).toFixed(1)}px`;
+    } else if (text) { tw = 2; th = 26; tr = 1; }
+    else if (grow) { tw = th = 52; tr = 26; }
+    rx += (cx - rx) * .16; ry += (cy - ry) * .16;
+    rw += (tw - rw) * .18; rh += (th - rh) * .18; rr += (tr - rr) * .18;
+    gx += (mx - gx) * .06; gy += (my - gy) * .06;
+    // A light stretch along the direction of travel while the ring is free.
+    vx += ((mx - lastX) - vx) * .25; vy += ((my - lastY) - vy) * .25;
+    lastX = mx; lastY = my;
+    const speed = snap || text ? 0 : Math.min(Math.hypot(vx, vy) / 60, .22);
+    const angle = Math.atan2(vy, vx) * 180 / Math.PI;
     ring.style.width = rw.toFixed(1) + "px";
     ring.style.height = rh.toFixed(1) + "px";
     ring.style.borderRadius = rr.toFixed(1) + "px";
-    ring.style.transform = `translate3d(${(rx - rw / 2).toFixed(1)}px, ${(ry - rh / 2).toFixed(1)}px, 0) scale(${press})`;
+    ring.style.transform = `translate3d(${(rx - rw / 2).toFixed(1)}px, ${(ry - rh / 2).toFixed(1)}px, 0) rotate(${angle.toFixed(1)}deg) scale(${((1 + speed) * press).toFixed(3)}, ${((1 - speed * .6) * press).toFixed(3)}) rotate(${(-angle).toFixed(1)}deg)`;
     ring.classList.toggle("is-snap", Boolean(snap));
     ring.classList.toggle("is-grow", grow);
     ring.classList.toggle("is-text", text);
     dot.style.transform = `translate3d(${mx - 3}px, ${my - 3}px, 0) scale(${snap || text ? 0 : 1})`;
-    glow.style.transform = `translate3d(${(gx - 260).toFixed(1)}px, ${(gy - 260).toFixed(1)}px, 0)`;
+    glow.style.transform = `translate3d(${(gx - 280).toFixed(1)}px, ${(gy - 280).toFixed(1)}px, 0)`;
     requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-
-  document.addEventListener("click", (event) => {
-    const dark = event.target instanceof Element && Boolean(event.target.closest(DARK));
-    const burst = document.createElement("span");
-    burst.className = "cursor-burst" + (dark ? " is-dark" : "");
-    burst.style.left = event.clientX + "px";
-    burst.style.top = event.clientY + "px";
-    document.body.append(burst);
-    burst.addEventListener("animationend", () => burst.remove());
-    for (let k = 0; k < 8; k++) {
-      const spark = document.createElement("span");
-      const angle = (k / 8) * Math.PI * 2 + Math.random() * .4;
-      const distance = 22 + Math.random() * 16;
-      spark.className = "cursor-spark" + (dark ? " is-dark" : "");
-      spark.style.left = event.clientX + "px";
-      spark.style.top = event.clientY + "px";
-      spark.style.setProperty("--dx", (Math.cos(angle) * distance).toFixed(1) + "px");
-      spark.style.setProperty("--dy", (Math.sin(angle) * distance).toFixed(1) + "px");
-      document.body.append(spark);
-      spark.addEventListener("animationend", () => spark.remove());
-    }
-  });
+  };  requestAnimationFrame(frame);
 
   document.addEventListener("pointerdown", (event) => {
     const button = event.target instanceof Element && event.target.closest(".button, .nav-cta, .tour-card, .story-step, .language-toggle");
