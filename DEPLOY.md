@@ -12,7 +12,15 @@
 | ShopPad app | Not affected. It stays at https://shoppad-f3d43.web.app |
 | Android APK | Not published. `apkUrl` in `script.js` is empty, so the download buttons are hidden |
 
-## Redeploying after a change
+## Automatic deployment
+
+Every push to `main` (for example **Commit** and **Sync/Push** in VS Code) runs `.github/workflows/deploy.yml` on GitHub Actions. It builds the site with the same two commands below and publishes `dist/` to the Cloudflare Pages project `shoppad`, so https://shoppad.store updates about a minute later. The URL, domain, DNS and email are never changed. Progress shows under the repository's **Actions** tab; a red ✗ means the live site kept the previous version.
+
+The `shoppad` project was created by direct upload, and Cloudflare cannot attach a Git repository to such a project, which is why GitHub Actions does the deploy.
+
+It needs one repository secret, `CLOUDFLARE_API_TOKEN` (**Settings → Secrets and variables → Actions**): a Cloudflare API token with only **Account → Cloudflare Pages → Edit**. If the token is revoked or expires, create a new one and replace the secret.
+
+## Deploying by hand
 
 From this folder:
 
