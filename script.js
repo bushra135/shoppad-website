@@ -1207,3 +1207,31 @@ if (heroVisual && window.matchMedia("(hover: hover) and (pointer: fine)").matche
   });
   hero.addEventListener("pointerleave", () => { heroVisual.style.setProperty("--px", 0); heroVisual.style.setProperty("--py", 0); });
 }
+
+// Back to top: appears after the first screen; the ring fills as the page is read.
+(() => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "to-top";
+  button.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" class="to-top-track"/><circle cx="24" cy="24" r="21" class="to-top-ring" pathLength="100"/></svg><span aria-hidden="true">↑</span>';
+  const label = () => (document.documentElement.lang === "ar" ? "العودة للأعلى" : "Back to top");
+  button.setAttribute("aria-label", label());
+  document.body.append(button);
+  const ring = button.querySelector(".to-top-ring");
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    ring.style.strokeDashoffset = String(100 - ratio * 100);
+    button.classList.toggle("is-shown", window.scrollY > window.innerHeight * 0.8);
+  };
+  window.addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+  window.addEventListener("resize", update);
+  button.addEventListener("click", () => {
+    const home = document.getElementById("home");
+    if (home) home.scrollIntoView({ behavior: "smooth" }); else window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  new MutationObserver(() => button.setAttribute("aria-label", label())).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  update();
+})();

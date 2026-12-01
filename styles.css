@@ -1992,3 +1992,53 @@ html[dir="rtl"] .try-back > span:first-child { display: inline-block; transform:
 .hw-phone-screen { border-radius: 18px; }
 .hw-phone::before { inset-inline-end: -2px; width: 2px; }
 .hw-phone::after { inset-inline-start: -2px; width: 2px; }
+
+/* ---------- Contact: quick actions and a livelier form ---------- */
+.contact-quick { display: grid; gap: 10px; margin-top: 28px; max-width: 440px; }
+.cq-label { color: #7a8ca3; font-size: 13px; font-weight: 700; }
+.cq-tile { position: relative; display: flex; align-items: center; gap: 14px; padding: 13px 16px; border: 1px solid #e2e9f3; border-radius: 16px; background: #fff; color: var(--navy); overflow: hidden; transition: transform .25s cubic-bezier(.2,.7,.2,1), border-color .25s ease, box-shadow .25s ease; }
+.cq-tile::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(21,93,252,.08), transparent 70%); opacity: 0; transition: opacity .25s ease; }
+html[dir="rtl"] .cq-tile::before { background: linear-gradient(270deg, rgba(21,93,252,.08), transparent 70%); }
+.cq-tile:hover { transform: translateX(4px); border-color: #b9cff7; box-shadow: 0 14px 30px -18px rgba(21,93,252,.45); }
+html[dir="rtl"] .cq-tile:hover { transform: translateX(-4px); }
+.cq-tile:hover::before { opacity: 1; }
+.cq-tile i { position: relative; width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center; background: #eef3ff; color: var(--blue); transition: background .25s ease, color .25s ease; }
+.cq-tile:hover i { background: var(--blue); color: #fff; }
+.cq-tile > span { position: relative; display: grid; flex: 1; min-width: 0; }
+.cq-tile b { font-size: 15px; font-weight: 750; }
+.cq-tile small { color: #7a8ca3; font-size: 12.5px; font-weight: 600; }
+.cq-tile em { position: relative; color: #9fb0c6; font-style: normal; font-size: 17px; transition: color .25s ease, transform .25s ease; }
+html[dir="rtl"] .cq-tile em { transform: scaleX(-1); }
+.cq-tile:hover em { color: var(--blue); transform: translateX(3px); }
+html[dir="rtl"] .cq-tile:hover em { transform: scaleX(-1) translateX(3px); }
+
+.contact-form { position: relative; isolation: isolate; }
+.contact-form::after { content: ""; position: absolute; inset: -1px; z-index: -1; padding: 1.5px; border-radius: inherit; background: conic-gradient(from var(--spin, 0deg), transparent 0 60%, #155dfc 75%, #7dd3fc 85%, transparent 95%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: form-spin 6s linear infinite; pointer-events: none; }
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes form-spin { to { --spin: 360deg; } }
+.form-heading { align-items: center; justify-content: flex-start; gap: 13px; }
+.form-heading small { display: block; color: #7a8ca3; font-size: 13px; font-weight: 600; }
+.form-icon { width: 46px; height: 46px; flex: none; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, #155dfc, #4f8cff); color: #fff; box-shadow: 0 10px 22px -10px rgba(21,93,252,.7); }
+.contact-form input:focus, .contact-form textarea:focus { border-color: #4f8cff; box-shadow: 0 0 0 4px rgba(21,93,252,.12), 0 8px 20px -12px rgba(21,93,252,.5); }
+.form-submit { position: relative; overflow: hidden; }
+.form-submit::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); animation: form-shine 3.6s ease-in-out infinite; pointer-events: none; }
+@keyframes form-shine { 0%, 60% { left: -40%; } 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .contact-form::after, .form-submit::after { animation: none; } }
+@media (min-width: 981px) {
+  .contact-form { display: flex; flex-direction: column; }
+  .contact-form textarea { flex: 1; min-height: 120px; resize: none; }
+}
+
+/* ---------- Back to top ---------- */
+.to-top { position: fixed; z-index: 40; right: max(22px, env(safe-area-inset-right, 0px)); bottom: max(22px, env(safe-area-inset-bottom, 0px)); width: 50px; height: 50px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--navy); box-shadow: 0 12px 30px -10px rgba(13,32,59,.45); cursor: pointer; opacity: 0; transform: translateY(16px) scale(.9); pointer-events: none; transition: opacity .3s ease, transform .3s cubic-bezier(.2,.7,.2,1), background .2s ease, color .2s ease; }
+html[dir="rtl"] .to-top { right: auto; left: max(22px, env(safe-area-inset-left, 0px)); }
+.to-top.is-shown { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { background: var(--blue); color: #fff; transform: translateY(-3px); }
+.to-top svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.to-top circle { fill: none; stroke-width: 3; }
+.to-top-track { stroke: #e6edf7; }
+.to-top-ring { stroke: var(--blue); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .15s linear; }
+.to-top:hover .to-top-track { stroke: rgba(255,255,255,.25); }
+.to-top:hover .to-top-ring { stroke: #fff; }
+.to-top span { position: relative; font-size: 19px; font-weight: 800; line-height: 1; }
+@media (max-width: 720px) { .to-top { width: 44px; height: 44px; } }
