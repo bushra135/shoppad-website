@@ -1631,3 +1631,21 @@ html[dir="rtl"] .footer-cta { background: radial-gradient(120% 160% at 100% 0%, 
 .apk-size { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.16); color: rgba(255,255,255,.85); font-size: 11px; font-weight: 700; letter-spacing: .2px; white-space: nowrap; }
 .tour-actions .apk-link { border-color: rgba(161,195,255,.35); }
 @media (max-width: 640px) { .tour-actions .apk-link { width: 100%; justify-content: center; } }
+/* Stock screen: a full 28-product catalogue that scrolls by itself */
+.ap-cats { display: flex; gap: .4em; overflow: hidden; white-space: nowrap; -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent); }
+html[dir="rtl"] .ap-cats { -webkit-mask: linear-gradient(270deg, #000 85%, transparent); mask: linear-gradient(270deg, #000 85%, transparent); }
+.ap-cat { flex: 0 0 auto; padding: .35em .8em; border-radius: 99px; background: #fff; border: 1px solid #e1e8f1; color: #52657d; font-size: .7em; font-weight: 700; }
+.ap-cat.is-on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.ap-scroll { position: relative; flex: 1; min-height: 0; overflow: hidden; -webkit-mask: linear-gradient(180deg, #000 88%, transparent); mask: linear-gradient(180deg, #000 88%, transparent); }
+.ap-catalogue { display: grid; gap: .45em; align-content: start; padding-bottom: 6em; }
+.app.is-active .ap-catalogue { animation: ap-browse 24s cubic-bezier(.45,0,.35,1) 0s infinite; }
+.ap-tile { flex: 0 0 auto; width: 3.3em; height: 3.3em; border-radius: .75em; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 16%, #fff); color: var(--c); font-size: .82em; font-weight: 800; letter-spacing: -.02em; }
+@keyframes ap-browse {
+  0%, 26% { transform: translateY(0); }
+  48% { transform: translateY(-34%); }
+  56% { transform: translateY(-34%); }
+  80% { transform: translateY(-68%); }
+  88% { transform: translateY(-68%); }
+  97%, 100% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .app.is-active .ap-catalogue { animation: none; } }
