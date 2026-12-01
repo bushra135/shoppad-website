@@ -723,3 +723,33 @@ if (demoDialog && tourWatch && typeof demoDialog.showModal === "function") {
     sections.forEach((section) => observer.observe(section));
   }
 })();
+// About: each piece of hardware flies into the phone. The distance is measured so it
+// lands on the phone at any screen size and in both reading directions.
+const hwBand = document.querySelector(".hw-band");
+if (hwBand && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const phone = hwBand.querySelector(".hw-phone");
+  const icons = [...hwBand.querySelectorAll(".hw-icon")];
+  const measure = () => {
+    hwBand.classList.remove("is-flying");
+    const target = phone.getBoundingClientRect();
+    const tx = target.left + target.width / 2;
+    const ty = target.top + target.height / 2;
+    icons.forEach((icon) => {
+      const box = icon.getBoundingClientRect();
+      icon.style.setProperty("--fx", (tx - (box.left + box.width / 2)).toFixed(1) + "px");
+      icon.style.setProperty("--fy", (ty - (box.top + box.height / 2)).toFixed(1) + "px");
+    });
+    void hwBand.offsetWidth;
+    hwBand.classList.add("is-flying");
+  };
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(measure, 200); });
+  new MutationObserver(measure).observe(document.documentElement, { attributes: true, attributeFilter: ["dir"] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure); else measure();
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      hwBand.style.setProperty("--play", entry.isIntersecting ? "running" : "paused");
+      if (entry.isIntersecting) measure();
+    }).observe(hwBand);
+  }
+}
