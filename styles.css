@@ -1994,23 +1994,6 @@ html[dir="rtl"] .try-back > span:first-child { display: inline-block; transform:
 .hw-phone::after { inset-inline-start: -2px; width: 2px; }
 
 /* ---------- Contact: quick actions and a livelier form ---------- */
-.contact-quick { display: grid; gap: 10px; margin-top: 28px; max-width: 440px; }
-.cq-label { color: #7a8ca3; font-size: 13px; font-weight: 700; }
-.cq-tile { position: relative; display: flex; align-items: center; gap: 14px; padding: 13px 16px; border: 1px solid #e2e9f3; border-radius: 16px; background: #fff; color: var(--navy); overflow: hidden; transition: transform .25s cubic-bezier(.2,.7,.2,1), border-color .25s ease, box-shadow .25s ease; }
-.cq-tile::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(21,93,252,.08), transparent 70%); opacity: 0; transition: opacity .25s ease; }
-html[dir="rtl"] .cq-tile::before { background: linear-gradient(270deg, rgba(21,93,252,.08), transparent 70%); }
-.cq-tile:hover { transform: translateX(4px); border-color: #b9cff7; box-shadow: 0 14px 30px -18px rgba(21,93,252,.45); }
-html[dir="rtl"] .cq-tile:hover { transform: translateX(-4px); }
-.cq-tile:hover::before { opacity: 1; }
-.cq-tile i { position: relative; width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center; background: #eef3ff; color: var(--blue); transition: background .25s ease, color .25s ease; }
-.cq-tile:hover i { background: var(--blue); color: #fff; }
-.cq-tile > span { position: relative; display: grid; flex: 1; min-width: 0; }
-.cq-tile b { font-size: 15px; font-weight: 750; }
-.cq-tile small { color: #7a8ca3; font-size: 12.5px; font-weight: 600; }
-.cq-tile em { position: relative; color: #9fb0c6; font-style: normal; font-size: 17px; transition: color .25s ease, transform .25s ease; }
-html[dir="rtl"] .cq-tile em { transform: scaleX(-1); }
-.cq-tile:hover em { color: var(--blue); transform: translateX(3px); }
-html[dir="rtl"] .cq-tile:hover em { transform: scaleX(-1) translateX(3px); }
 
 .contact-form { position: relative; isolation: isolate; }
 .contact-form::after { content: ""; position: absolute; inset: -1px; z-index: -1; padding: 1.5px; border-radius: inherit; background: conic-gradient(from var(--spin, 0deg), transparent 0 60%, #155dfc 75%, #7dd3fc 85%, transparent 95%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: form-spin 6s linear infinite; pointer-events: none; }
