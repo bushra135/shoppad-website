@@ -292,7 +292,7 @@ contactForm?.addEventListener("submit", async (event) => {
     });
     const result = await response.json();
     if (String(result.success) !== "true" && /activat/i.test(result.message || "")) {
-      showFormMessage("The receiving mailbox needs activation. Open the FormSubmit activation email sent to info@shoppad.store and click Activate Form, then try again.", "????? ???? ????????? ??? ?????. ???? ????? FormSubmit ??????? ??? info@shoppad.store ????? Activate Form? ?? ??? ????????.", true);
+      showFormMessage("The receiving mailbox needs activation. Open the FormSubmit activation email sent to info@shoppad.store and click Activate Form, then try again.", "يحتاج بريد الموقع إلى تفعيل. افتح رسالة FormSubmit في بريد info@shoppad.store واضغط Activate Form ثم أعد الإرسال.", true);
       return;
     }
     if (!response.ok || String(result.success) !== "true") throw new Error(result.message || response.status);
@@ -300,7 +300,7 @@ contactForm?.addEventListener("submit", async (event) => {
     showFormMessage("Thank you. Your message has been sent and we will reply by email.", "شكراً لك. تم إرسال رسالتك وسنرد عليك بالبريد الإلكتروني.");
   } catch (error) {
     console.warn("Contact form AJAX failed; submitting directly:", error);
-    showFormMessage("Continuing to the message delivery page?", "???? ???????? ??? ???? ????? ????????");
+    showFormMessage("Continuing to the message delivery page...", "جارٍ الانتقال إلى صفحة إرسال الرسالة...");
     contactForm.querySelector('[name="_subject"]').value = `ShopPad website enquiry from ${formData.get("name")}`;
     HTMLFormElement.prototype.submit.call(contactForm);
   } finally {
