@@ -53,7 +53,7 @@ To refresh the Firebase backup as well: `firebase deploy --only hosting --projec
 
 ## Contact form
 
-Messages go through FormSubmit (free) to `formEmail` (`info@shoppad.store`), which forwards to Gmail. The first message triggers a one-time activation email; click its link once. If sending fails, the visitor's email app opens with the message ready.
+Messages go through FormSubmit (free) to `formEmail` (`info@shoppad.store`), which forwards to Gmail. The first message triggers a one-time activation email; click its link once. If AJAX fails, the form submits directly to FormSubmit. Activation errors are shown without clearing the fields. The receiving mailbox must be activated before delivery can work.
 
 ## Domain email
 

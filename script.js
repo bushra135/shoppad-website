@@ -263,9 +263,13 @@ function showFormMessage(en, ar, isError) {
   formFeedback.textContent = currentLanguage === "ar" ? ar : en;
   formFeedback.classList.toggle("is-error", Boolean(isError));
 }
+if (contactForm) {
+  contactForm.action = `https://formsubmit.co/${siteConfig.formEmail || siteConfig.contactEmail}`;
+  contactForm.method = "POST";
+}
 contactForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!contactForm.reportValidity()) return;
+  if (contactForm.querySelector('[type="submit"]').disabled || !contactForm.reportValidity()) return;
   const formData = new FormData(contactForm);
   if (formData.get("_honey")) return; // spam bot filled the hidden field
   const to = siteConfig.formEmail || siteConfig.contactEmail;
@@ -286,19 +290,19 @@ contactForm?.addEventListener("submit", async (event) => {
         _captcha: "false",
       }),
     });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || String(result.success) === "false") throw new Error(result.message || response.status);
+    const result = await response.json();
+    if (String(result.success) !== "true" && /activat/i.test(result.message || "")) {
+      showFormMessage("The receiving mailbox needs activation. Open the FormSubmit activation email sent to info@shoppad.store and click Activate Form, then try again.", "????? ???? ????????? ??? ?????. ???? ????? FormSubmit ??????? ??? info@shoppad.store ????? Activate Form? ?? ??? ????????.", true);
+      return;
+    }
+    if (!response.ok || String(result.success) !== "true") throw new Error(result.message || response.status);
     contactForm.reset();
     showFormMessage("Thank you. Your message has been sent and we will reply by email.", "شكراً لك. تم إرسال رسالتك وسنرد عليك بالبريد الإلكتروني.");
   } catch (error) {
-    console.warn("Contact form delivery failed, falling back to email app:", error);
-    const subject = encodeURIComponent(`ShopPad enquiry from ${formData.get("name")}`);
-    const body = encodeURIComponent(`Name: ${formData.get("name")}
-Reply to: ${formData.get("email")}
-
-${formData.get("message")}`);
-    window.location.href = `mailto:${siteConfig.contactEmail}?subject=${subject}&body=${body}`;
-    showFormMessage("We couldn't send it from the page, so your email app has opened with the message ready.", "تعذّر الإرسال من الصفحة، لذلك فُتح تطبيق البريد والرسالة جاهزة.", true);
+    console.warn("Contact form AJAX failed; submitting directly:", error);
+    showFormMessage("Continuing to the message delivery page?", "???? ???????? ??? ???? ????? ????????");
+    contactForm.querySelector('[name="_subject"]').value = `ShopPad website enquiry from ${formData.get("name")}`;
+    HTMLFormElement.prototype.submit.call(contactForm);
   } finally {
     submit.disabled = false;
   }

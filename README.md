@@ -22,7 +22,7 @@ Open [logo-concepts.html](logo-concepts.html) to compare the app-blue version of
 
 The "Team" section and its menu link stay hidden until team members are added. Fill in `team`, `supervisorEn`/`supervisorAr` and `universityEn`/`universityAr` at the top of `script.js`; the section, avatars (initials) and the menu link then appear automatically in both languages.
 
-The live web app (https://shoppad-f3d43.web.app/) is linked from the header, the hero, the Demo page and the footer. The Android download link comes from `apkUrl` in `script.js`. The contact form sends messages through FormSubmit to `formEmail`. The first message triggers a one-time activation email, and the form falls back to the visitor's email app if sending fails. See [DEPLOY.md](DEPLOY.md) for hosting, the domain, the domain email and redeploying. Each team member's `email` and `linkedin` in `script.js` appear as small buttons on their team card.
+The live web app (https://shoppad-f3d43.web.app/) is linked from the header, the hero, the Demo page and the footer. The Android download link comes from `apkUrl` in `script.js`. The contact form sends messages through FormSubmit to `formEmail`. The first message triggers a one-time activation email, and the form falls back to a direct FormSubmit POST if AJAX fails. See [DEPLOY.md](DEPLOY.md) for hosting, the domain, the domain email and redeploying. Each team member's `email` and `linkedin` in `script.js` appear as small buttons on their team card.
 
 ## Before launch
 
